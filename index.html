@@ -1,509 +1,48 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>غرفة الاستقبال ثلاثية الأبعاد — مكتبنا التفاعلي</title>
-  <style>
-    :root {
-      --gold: #eab308;
-      --gold-dark: #a16207;
-      --teal: #0f766e;
-      --sky: #0284c7;
-      --glass: rgba(255, 255, 255, 0.9);
-      --ink: #0f172a;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", sans-serif;
-      background: #e2e8f0; color: var(--ink);
-    }
-    #scene-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
-
-    /* شريط علوي مرفوع وواضح */
-    .hud-top {
-      position: fixed; top: 8px; inset-inline: 8px; z-index: 20;
-      display: flex; flex-direction: column; gap: 6px;
-      pointer-events: none;
-    }
-    .hud-row {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
-    }
-    .hud-badge {
-      pointer-events: auto;
-      background: var(--glass); backdrop-filter: blur(10px);
-      border: 1px solid rgba(234, 179, 8, 0.6); border-radius: 14px;
-      padding: 6px 12px; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
-      display: flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 800;
-    }
-    .hud-actions { pointer-events: auto; display: flex; gap: 5px; flex-wrap: wrap; }
-    .hud-btn {
-      border: 1px solid rgba(15, 118, 110, 0.25); background: var(--glass);
-      backdrop-filter: blur(10px); color: var(--ink); border-radius: 11px;
-      padding: 6px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-    }
-    .hud-btn.active { background: linear-gradient(135deg, #0f766e, #0284c7); color: #fff; border-color: transparent; }
-    .hud-btn.chat-btn {
-      background: linear-gradient(135deg, #b45309, #eab308);
-      color: #fff; border-color: transparent;
-    }
-
-    /* شريط حالة الكلام */
-    .speak-bar {
-      pointer-events: auto;
-      align-self: center;
-      display: flex; align-items: center; gap: 6px;
-      background: rgba(15, 23, 42, 0.84); color: #fff;
-      padding: 5px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
-    }
-    .speak-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
-    .speak-bar.speaking .speak-dot { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-    .mini-btn {
-      border: none; border-radius: 999px; padding: 3px 9px; font-size: 0.72rem;
-      font-weight: 800; cursor: pointer; background: #fef08a; color: #0f172a;
-    }
-
-    /* لوحة التجول السفلية */
-    .walk-pad {
-      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 20;
-      display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center;
-      background: var(--glass); backdrop-filter: blur(12px);
-      border: 1px solid rgba(234, 179, 8, 0.5); border-radius: 18px;
-      padding: 7px 10px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
-      max-width: 96vw;
-    }
-    .walk-btn {
-      min-width: 42px; height: 40px; padding: 0 9px; border-radius: 12px;
-      border: 1px solid #cbd5e1; background: #fff; color: var(--ink);
-      font-weight: 800; font-size: 0.85rem; cursor: pointer; user-select: none;
-    }
-    .walk-btn:active { background: #fef08a; transform: scale(0.96); }
-
-    /* لوحة دردشة مدمجة وخفيفة قابلة للتصغير دون إيقاف الصوت */
-    .chat-drawer {
-      position: fixed; top: 104px; inset-inline-end: 10px; z-index: 35;
-      width: min(295px, calc(100vw - 20px)); max-height: 250px;
-      display: none; flex-direction: column;
-      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
-      border-radius: 16px; border: 2px solid var(--gold);
-      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22); overflow: hidden;
-    }
-    .chat-drawer.open { display: flex; }
-    .chat-drawer.minimized { max-height: 42px; }
-    .chat-drawer.minimized .chat-body { display: none; }
-    .chat-head {
-      background: linear-gradient(135deg, #0f766e, #0284c7); color: #fff;
-      padding: 7px 11px; display: flex; align-items: center; justify-content: space-between;
-      font-size: 0.8rem; font-weight: 800; gap: 6px;
-    }
-    .head-actions { display: flex; gap: 4px; }
-    .head-btn {
-      border: none; background: rgba(255, 255, 255, 0.22); color: #fff;
-      width: 26px; height: 26px; border-radius: 8px; font-weight: 800; cursor: pointer;
-      font-size: 0.8rem;
-    }
-    .chat-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-    .chat-messages {
-      padding: 8px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 6px;
-      background: #f8fafc; font-size: 0.79rem;
-    }
-    .msg { padding: 6px 9px; border-radius: 10px; max-width: 90%; line-height: 1.4; }
-    .msg.bot { background: #e0f2fe; color: #0f172a; align-self: flex-start; }
-    .msg.user { background: #0f766e; color: #fff; align-self: flex-end; }
-    .chat-quick {
-      display: flex; gap: 4px; flex-wrap: wrap; padding: 5px 8px; background: #f1f5f9;
-      border-top: 1px solid #e2e8f0;
-    }
-    .chip {
-      border: 1px solid #cbd5e1; background: #fff; border-radius: 999px;
-      padding: 3px 8px; font-size: 0.69rem; font-weight: 700; cursor: pointer;
-    }
-    .chat-form {
-      display: flex; gap: 5px; padding: 6px; border-top: 1px solid #e2e8f0; background: #fff;
-    }
-    .chat-form input {
-      flex: 1; padding: 6px 8px; border-radius: 9px; border: 1px solid #cbd5e1; font-size: 0.8rem;
-    }
-
-    /* نوافذ العقد والعروض */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 40; display: none;
-      align-items: center; justify-content: center; padding: 14px;
-      background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(6px);
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
-      background: #fff; border-radius: 20px; padding: 20px;
-      border: 2px solid var(--gold); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-    }
-    .modal-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 14px;
-    }
-    .modal-head h2 { margin: 0; font-size: 1.08rem; color: var(--teal); }
-    .close-btn {
-      border: none; background: #f1f5f9; color: var(--ink); width: 34px; height: 34px;
-      border-radius: 10px; font-weight: 800; cursor: pointer;
-    }
-    .pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-    .pkg-card {
-      border: 1px solid #cbd5e1; border-radius: 14px; padding: 14px;
-      background: linear-gradient(160deg, #ffffff, #f0f9ff);
-    }
-    .pkg-card h3 { margin: 0 0 6px; font-size: 0.98rem; color: #0f172a; }
-    .pkg-price { font-weight: 800; color: var(--gold-dark); font-size: 1rem; margin-bottom: 8px; }
-    .btn-primary {
-      background: linear-gradient(135deg, #0f766e, #0284c7); color: #fff;
-      border: none; border-radius: 10px; padding: 7px 11px; font-weight: 700; cursor: pointer; font-size: 0.8rem;
-    }
-    .btn-gold {
-      background: linear-gradient(135deg, #eab308, #ca8a04); color: #fff;
-      border: none; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer;
-    }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
-    input, select {
-      width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.92rem;
-    }
-    .toast {
-      position: fixed; top: 108px; left: 50%; transform: translateX(-50%); z-index: 60;
-      background: #0f766e; color: #fff; padding: 6px 14px; border-radius: 999px;
-      font-size: 0.8rem; font-weight: 700; opacity: 0; transition: opacity 0.2s; pointer-events: none;
-    }
-    .toast.show { opacity: 1; }
-  </style>
-</head>
-<body>
-  <canvas id="scene-canvas"></canvas>
-
-  <div class="hud-top">
-    <div class="hud-row">
-      <div class="hud-badge">
-        <span>🏛️</span>
-        <span id="sceneTitle">مكتب الاستقبال 3D</span>
-      </div>
-      <div class="hud-actions">
-        <button class="hud-btn chat-btn" id="toggleChatBtn">💬 دردشة</button>
-        <button class="hud-btn active" data-preview="office">المكتب</button>
-        <button class="hud-btn" data-preview="school">المدرسة</button>
-        <button class="hud-btn" data-preview="clinic">العيادة</button>
-        <button class="hud-btn" data-preview="dispensary">المستوصف</button>
-        <button class="hud-btn" data-preview="tourism">السياحة</button>
-      </div>
-    </div>
-    <div class="speak-bar" id="speakBar">
-      <span class="speak-dot"></span>
-      <span id="speakStatus">المساعد الافتراضي للأستاذ عمر حسان عبره — جاهز</span>
-      <button class="mini-btn" id="replayVoiceBtn">🔊 ترحيب</button>
-      <button class="mini-btn" id="stopVoiceBtn">⏹ إيقاف</button>
-    </div>
-  </div>
-
-  <!-- نافذة الدردشة المصغرة -->
-  <aside class="chat-drawer" id="chatDrawer" aria-label="دردشة الاستقبال">
-    <div class="chat-head">
-      <span>💬 المساعد الافتراضي للأستاذ عمر حسان عبره</span>
-      <div class="head-actions">
-        <button class="head-btn" id="minChatBtn" title="تصغير/توسيع">—</button>
-        <button class="head-btn" id="closeChatBtn" title="إخفاء">✕</button>
-      </div>
-    </div>
-    <div class="chat-body">
-      <div class="chat-messages" id="chatMessages">
-        <div class="msg bot">أهلاً بك. اسألني عن العروض أو العقد الذكي أو معاينة الأقسام.</div>
-      </div>
-      <div class="chat-quick">
-        <button class="chip" data-q="ما هي العروض المتاحة؟">العروض</button>
-        <button class="chip" data-q="كيف أفتح العقد الذكي؟">العقد</button>
-        <button class="chip" data-q="عاين نموذج المدرسة">المدرسة</button>
-        <button class="chip" data-q="عاين نموذج العيادة">العيادة</button>
-      </div>
-      <form class="chat-form" id="chatForm">
-        <input type="text" id="chatInput" placeholder="اكتب سؤالك..." autocomplete="off" />
-        <button class="btn-primary" type="submit">إرسال</button>
-      </form>
-    </div>
-  </aside>
-
-  <div class="walk-pad" aria-label="أزرار التجول">
-    <button class="walk-btn" data-move="forward" title="تقدم">↑</button>
-    <button class="walk-btn" data-move="back" title="رجوع">↓</button>
-    <button class="walk-btn" data-move="left" title="يسار">←</button>
-    <button class="walk-btn" data-move="right" title="يمين">→</button>
-    <button class="walk-btn" data-turn="-1" title="التفاف يسار">↺</button>
-    <button class="walk-btn" data-turn="1" title="التفاف يمين">↻</button>
-    <button class="walk-btn" id="resetCamBtn" title="إعادة ضبط">⌖</button>
-  </div>
-
-  <div class="modal-backdrop" id="contractModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2>📜 العقد الذكي والتسجيل</h2>
-        <button class="close-btn" data-close="contractModal">✕</button>
-      </div>
-      <div class="form-grid">
-        <div>
-          <label>الاسم / اسم المؤسسة</label>
-          <input type="text" id="clientName" placeholder="مثال: أكاديمية النور" />
-        </div>
-        <div>
-          <label>رقم واتساب العميل</label>
-          <input type="tel" id="clientPhone" placeholder="مثال: 9677xxxxxxxx" />
-        </div>
-        <div>
-          <label>الفئة</label>
-          <select id="clientCategory">
-            <option value="مدرسة افتراضية">مدرسة افتراضية</option>
-            <option value="عيادة طبية 3D">عيادة طبية 3D</option>
-            <option value="مستوصف متكامل">مستوصف متكامل</option>
-            <option value="مكتب سياحة وسفر">مكتب سياحة وسفر</option>
-          </select>
-        </div>
-        <div>
-          <label>مدة التعاقد</label>
-          <select id="clientDuration">
-            <option value="شهري">شهري</option>
-            <option value="فصلي (4 أشهر)">فصلي (4 أشهر)</option>
-            <option value="سنوي">سنوي</option>
-          </select>
-        </div>
-      </div>
-      <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn-gold" id="saveContractBtn">💾 حفظ العقد</button>
-        <button class="btn-primary" id="sendContractWaBtn">💬 إرسال عبر واتساب</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="offersModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2>💎 العروض والأسعار والمعاينة 3D</h2>
-        <button class="close-btn" data-close="offersModal">✕</button>
-      </div>
-      <div class="pkg-grid">
-        <div class="pkg-card">
-          <h3>نموذج المدرسة 3D</h3>
-          <div class="pkg-price">إدارة + فصول + عقد ذكي</div>
-          <button class="btn-primary" data-apply-preview="school">👁️ معاينة المدرسة</button>
-        </div>
-        <div class="pkg-card">
-          <h3>نموذج العيادة 3D</h3>
-          <div class="pkg-price">استقبال + غرف كشف + حجز</div>
-          <button class="btn-primary" data-apply-preview="clinic">👁️ معاينة العيادة</button>
-        </div>
-        <div class="pkg-card">
-          <h3>نموذج المستوصف 3D</h3>
-          <div class="pkg-price">أقسام متعددة + صيدلية</div>
-          <button class="btn-primary" data-apply-preview="dispensary">👁️ معاينة المستوصف</button>
-        </div>
-        <div class="pkg-card">
-          <h3>مكتب السياحة 3D</h3>
-          <div class="pkg-price">رحلات + باقات + تواصل</div>
-          <button class="btn-primary" data-apply-preview="tourism">👁️ معاينة السياحة</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script>
-    (function () {
-      const WA_NUMBER = "967700000000";
-      const AVATAR_SPRITE_PATH = "./avatar_idle.png";
-      const SPRITE_COLS = 3, SPRITE_ROWS = 2, SPRITE_FRAMES = 6;
-
-      const canvas = document.getElementById("scene-canvas");
-      const toast = document.getElementById("toast");
-      const showToast = (msg) => {
-        toast.textContent = msg; toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 2400);
+// نظام صوت بتسجيل حقيقي (صوتك أو أي صوت مرفوع) + احتياط صوت متصفح أنثوي ناعم
+      const VOICE_AUDIO_MAP = {
+        welcome: "./avatar_voice.mp3",
+        school: "./school_voice.mp3",
+        clinic: "./clinic_voice.mp3",
+        contract: "./contract_voice.mp3"
       };
 
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color("#dbeafe");
-      const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 120);
-      const defaultCamPos = new THREE.Vector3(0, 2.2, 8.2);
-      camera.position.copy(defaultCamPos);
-
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-
-      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
-      const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.85);
-      dirLight.position.set(6, 12, 8);
-      scene.add(dirLight);
-
-      function createStripedMarbleTexture(baseHex, stripeHex, veinHex, repeatX = 3, repeatY = 1) {
-        const c = document.createElement("canvas"); c.width = 512; c.height = 512;
-        const ctx = c.getContext("2d");
-        const grad = ctx.createLinearGradient(0, 0, 512, 512);
-        grad.addColorStop(0, baseHex); grad.addColorStop(0.52, stripeHex); grad.addColorStop(1, baseHex);
-        ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 512);
-        for (let s = 0; s < 14; s++) {
-          const rad = ctx.createRadialGradient(Math.random() * 512, Math.random() * 512, 12, Math.random() * 512, Math.random() * 512, 170);
-          rad.addColorStop(0, veinHex); rad.addColorStop(1, "rgba(255,255,255,0)");
-          ctx.fillStyle = rad; ctx.fillRect(0, 0, 512, 512);
-        }
-        const goldGrad = ctx.createLinearGradient(0, 0, 512, 512);
-        goldGrad.addColorStop(0, "#f5d061"); goldGrad.addColorStop(0.5, "#d49b27"); goldGrad.addColorStop(1, "#fff0b3");
-        const veins = [
-          [[80, 0], [190, 120], [275, 210], [210, 340], [340, 512]],
-          [[460, 0], [350, 110], [275, 210], [420, 320], [512, 410]],
-          [[0, 290], [125, 330], [210, 340], [150, 460], [60, 512]]
-        ];
-        veins.forEach((pts, idx) => {
-          ctx.save(); ctx.strokeStyle = goldGrad; ctx.lineCap = "round"; ctx.lineJoin = "round";
-          ctx.lineWidth = idx === 0 ? 11 : 6; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
-          for (let i = 1; i < pts.length; i++) {
-            const midX = (pts[i - 1][0] + pts[i][0]) / 2 + (Math.random() - 0.5) * 26;
-            const midY = (pts[i - 1][1] + pts[i][1]) / 2 + (Math.random() - 0.5) * 26;
-            ctx.quadraticCurveTo(midX, midY, pts[i][0], pts[i][1]);
-          }
-          ctx.stroke(); ctx.restore();
-        });
-        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(repeatX, repeatY);
-        return tex;
-      }
-
-      function createFloorTexture() {
-        const c = document.createElement("canvas"); c.width = 512; c.height = 512;
-        const ctx = c.getContext("2d"); const tile = 128;
-        for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
-          ctx.fillStyle = (x + y) % 2 === 0 ? "#cbd5e1" : "#94a3b8";
-          ctx.fillRect(x * tile, y * tile, tile, tile);
-          ctx.strokeStyle = "rgba(234, 179, 8, 0.45)"; ctx.lineWidth = 3;
-          ctx.strokeRect(x * tile + 1.5, y * tile + 1.5, tile - 3, tile - 3);
-        }
-        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(4, 4);
-        return tex;
-      }
-
-      function createTextTexture(text, bg = "#0f766e", fg = "#ffffff") {
-        const c = document.createElement("canvas"); c.width = 512; c.height = 160;
-        const ctx = c.getContext("2d");
-        ctx.fillStyle = bg; ctx.fillRect(0, 0, c.width, c.height);
-        ctx.strokeStyle = "#facc15"; ctx.lineWidth = 10; ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
-        ctx.fillStyle = fg; ctx.font = "bold 46px system-ui, sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, c.width / 2, c.height / 2);
-        return new THREE.CanvasTexture(c);
-      }
-
-      function createShadowTexture() {
-        const c = document.createElement("canvas"); c.width = 128; c.height = 128;
-        const ctx = c.getContext("2d");
-        const grad = ctx.createRadialGradient(64, 64, 8, 64, 64, 60);
-        grad.addColorStop(0, "rgba(15, 23, 42, 0.42)"); grad.addColorStop(1, "rgba(15, 23, 42, 0)");
-        ctx.fillStyle = grad; ctx.fillRect(0, 0, 128, 128);
-        return new THREE.CanvasTexture(c);
-      }
-
-      const roomW = 18, roomH = 7.2, roomD = 16;
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomD), new THREE.MeshStandardMaterial({ map: createFloorTexture(), roughness: 0.35 }));
-      floor.rotation.x = -Math.PI / 2; scene.add(floor);
-      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomD), new THREE.MeshStandardMaterial({ color: "#f8fafc", roughness: 0.6 }));
-      ceiling.rotation.x = Math.PI / 2; ceiling.position.y = roomH; scene.add(ceiling);
-
-      const backMarbleWallMat = new THREE.MeshStandardMaterial({ map: createStripedMarbleTexture("#1b4f66", "#2e7d96", "rgba(255,255,255,0.22)", 3, 1), roughness: 0.3, metalness: 0.12 });
-      const sideMarbleMat = new THREE.MeshStandardMaterial({ map: createStripedMarbleTexture("#e2e8f0", "#cbd5e1", "rgba(255,255,255,0.35)", 3, 1), roughness: 0.34, metalness: 0.08 });
-
-      const backWall = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomH), backMarbleWallMat); backWall.position.set(0, roomH / 2, -roomD / 2);
-      const frontWall = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomH), sideMarbleMat); frontWall.rotation.y = Math.PI; frontWall.position.set(0, roomH / 2, roomD / 2);
-      const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(roomD, roomH), sideMarbleMat); leftWall.rotation.y = Math.PI / 2; leftWall.position.set(-roomW / 2, roomH / 2, 0);
-      const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(roomD, roomH), sideMarbleMat); rightWall.rotation.y = -Math.PI / 2; rightWall.position.set(roomW / 2, roomH / 2, 0);
-      scene.add(backWall, frontWall, leftWall, rightWall);
-
-      const teakMat = new THREE.MeshStandardMaterial({ color: "#854d0e", roughness: 0.55, metalness: 0.08 });
-      [0.14, roomH - 0.14].forEach((ty) => {
-        const b = new THREE.Mesh(new THREE.BoxGeometry(roomW, 0.24, 0.16), teakMat); b.position.set(0, ty, -roomD / 2 + 0.08);
-        const f = new THREE.Mesh(new THREE.BoxGeometry(roomW, 0.24, 0.16), teakMat); f.position.set(0, ty, roomD / 2 - 0.08);
-        const l = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, roomD), teakMat); l.position.set(-roomW / 2 + 0.08, ty, 0);
-        const r = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, roomD), teakMat); r.position.set(roomW / 2 - 0.08, ty, 0);
-        scene.add(b, f, l, r);
-      });
-
-      const shelfGroup = new THREE.Group(); shelfGroup.position.set(0, 3.85, -roomD / 2 + 0.55);
-      const shelfFrame = new THREE.Mesh(new THREE.BoxGeometry(10.6, 2.55, 0.55), new THREE.MeshStandardMaterial({ color: "#0f766e", roughness: 0.35, metalness: 0.25 }));
-      const shelfGoldBorder = new THREE.Mesh(new THREE.BoxGeometry(10.85, 2.75, 0.35), new THREE.MeshStandardMaterial({ color: "#eab308", roughness: 0.25, metalness: 0.75 }));
-      shelfGoldBorder.position.z = -0.14; shelfGroup.add(shelfFrame, shelfGoldBorder);
-
-      const interactiveMeshes = [];
-      [
-        { x: -3.4, text: "العقد الذكي", bg: "#b45309", action: "contract" },
-        { x: 0.0, text: "العروض والمعاينة", bg: "#0284c7", action: "offers" },
-        { x: 3.4, text: "اتصال واتساب", bg: "#15803d", action: "whatsapp" }
-      ].forEach((btn) => {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.95, 1.35, 0.32), new THREE.MeshStandardMaterial({ map: createTextTexture(btn.text, btn.bg, "#ffffff"), roughness: 0.3 }));
-        mesh.position.set(btn.x, 0.15, 0.28); mesh.userData.action = btn.action;
-        shelfGroup.add(mesh); interactiveMeshes.push(mesh);
-      });
-      scene.add(shelfGroup);
-
-      const deskGroup = new THREE.Group(); deskGroup.position.set(0, 0, -2.4);
-      const deskTop = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.24, 1.85), new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.22, metalness: 0.35 })); deskTop.position.y = 1.25;
-      const deskGoldTrim = new THREE.Mesh(new THREE.BoxGeometry(5.68, 0.06, 1.92), new THREE.MeshStandardMaterial({ color: "#eab308", roughness: 0.25, metalness: 0.7 })); deskGoldTrim.position.y = 1.13;
-      const deskBase = new THREE.Mesh(new THREE.BoxGeometry(4.9, 1.1, 0.96), new THREE.MeshStandardMaterial({ color: "#0f766e", roughness: 0.35, metalness: 0.2 })); deskBase.position.y = 0.56;
-      const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.2, 1.0), new THREE.MeshStandardMaterial({ color: "#c26d1f", roughness: 0.45 })); chairSeat.position.set(0, 0.95, -1.25);
-      deskGroup.add(deskTop, deskGoldTrim, deskBase, chairSeat); scene.add(deskGroup);
-
-      const avatarGroup = new THREE.Group(); avatarGroup.position.set(-3.4, 0, -2.6);
-      const shadowDisc = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.65), new THREE.MeshBasicMaterial({ map: createShadowTexture(), transparent: true, depthWrite: false }));
-      shadowDisc.rotation.x = -Math.PI / 2; shadowDisc.position.y = 0.02; avatarGroup.add(shadowDisc);
-
-      const fallbackGroup = new THREE.Group();
-      const fbBody = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 1.35, 16), new THREE.MeshStandardMaterial({ color: "#0f766e" })); fbBody.position.y = 0.7;
-      const fbHead = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), new THREE.MeshStandardMaterial({ color: "#fde68a" })); fbHead.position.y = 1.72;
-      fallbackGroup.add(fbBody, fbHead); avatarGroup.add(fallbackGroup);
-
-      let spriteTexture = null, spritePlane = null;
-      new THREE.TextureLoader().load(AVATAR_SPRITE_PATH, (tex) => {
-        tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
-        tex.repeat.set(1 / SPRITE_COLS, 1 / SPRITE_ROWS);
-        spriteTexture = tex;
-        spritePlane = new THREE.Mesh(new THREE.PlaneGeometry(1.85, 2.55), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.15, side: THREE.DoubleSide }));
-        spritePlane.position.y = 1.28;
-        avatarGroup.add(spritePlane); fallbackGroup.visible = false;
-      });
-      scene.add(avatarGroup);
-
-      // نظام صوت ذكوري مستقر مع طابور إكمال الجمل دون انقطاع
       const speakBar = document.getElementById("speakBar");
       const speakStatus = document.getElementById("speakStatus");
       let isSpeaking = false;
       let speechQueue = [];
       let safetyTimer = null;
-      let cachedMaleVoice = null;
+      let activeAudio = null;
+      let cachedFemaleVoice = null;
 
-      function pickMaleArabicVoice() {
+      function pickFemaleArabicVoice() {
         if (!("speechSynthesis" in window)) return null;
         const voices = window.speechSynthesis.getVoices() || [];
         if (!voices.length) return null;
-        const maleHints = ["male", "man", "hamed", "tariq", "tarik", "naayf", "salem", "omar", "rami", "majed", "maged", "ar-xa", "ar-sa"];
-        const femaleHints = ["female", "woman", "salma", "hoda", "laila", "layla", "zeinab", "zaina", "fatima", "amira"];
+
+        const femaleHints = [
+          "female", "woman", "salma", "hoda", "laila", "layla",
+          "zeinab", "zaina", "fatima", "amira", "nahed", "yasmin", "ar-eg", "ar-ae"
+        ];
+        const maleHints = ["male", "man", "hamed", "tariq", "tarik", "naayf", "salem", "omar", "rami", "majed", "maged"];
 
         const arVoices = voices.filter((v) => /ar/i.test(v.lang));
         const pool = arVoices.length ? arVoices : voices;
 
-        const explicitMale = pool.find((v) => {
+        const explicitFemale = pool.find((v) => {
           const n = `${v.name} ${v.lang}`.toLowerCase();
-          return maleHints.some((h) => n.includes(h)) && !femaleHints.some((f) => n.includes(f));
+          return femaleHints.some((h) => n.includes(h)) && !maleHints.some((m) => n.includes(m));
         });
-        if (explicitMale) return explicitMale;
+        if (explicitFemale) return explicitFemale;
 
-        const nonFemaleAr = arVoices.find((v) => !femaleHints.some((f) => v.name.toLowerCase().includes(f)));
-        return nonFemaleAr || arVoices[0] || null;
+        const nonMaleAr = arVoices.find((v) => !maleHints.some((m) => v.name.toLowerCase().includes(m)));
+        return nonMaleAr || arVoices[0] || null;
       }
 
       if ("speechSynthesis" in window) {
-        window.speechSynthesis.onvoiceschanged = () => { cachedMaleVoice = pickMaleArabicVoice(); };
-        cachedMaleVoice = pickMaleArabicVoice();
+        window.speechSynthesis.onvoiceschanged = () => {
+          cachedFemaleVoice = pickFemaleArabicVoice();
+        };
+        cachedFemaleVoice = pickFemaleArabicVoice();
       }
 
       function setFrame(idx) {
@@ -518,10 +57,39 @@
         speechQueue = [];
         isSpeaking = false;
         clearTimeout(safetyTimer);
+        if (activeAudio) {
+          activeAudio.pause();
+          activeAudio.currentTime = 0;
+          activeAudio = null;
+        }
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
         speakBar.classList.remove("speaking");
         speakStatus.textContent = "المساعد الافتراضي للأستاذ عمر حسان عبره — متوقف";
         setFrame(0);
+      }
+
+      function playAudioFile(src, onDone) {
+        const audio = new Audio(src);
+        activeAudio = audio;
+        let finished = false;
+        const finish = (failed = false) => {
+          if (finished) return;
+          finished = true;
+          if (activeAudio === audio) activeAudio = null;
+          onDone(failed);
+        };
+        audio.onended = () => finish(false);
+        audio.onerror = () => finish(true); // فشل الملف -> الرجوع للاحتياط
+        audio.play().catch(() => finish(true));
+      }
+
+      function speakTextFallback(text) {
+        const parts = text
+          .split(/(?<=[.،!؟])\s+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        speechQueue.push(...(parts.length ? parts : [text]));
+        if (!isSpeaking) playNextInQueue();
       }
 
       function playNextInQueue() {
@@ -544,9 +112,9 @@
         if ("speechSynthesis" in window) {
           const utter = new SpeechSynthesisUtterance(chunk);
           utter.lang = "ar-SA";
-          utter.rate = 0.96;
-          utter.pitch = 0.78;
-          const voice = cachedMaleVoice || pickMaleArabicVoice();
+          utter.rate = 0.98;
+          utter.pitch = 1.08;
+          const voice = cachedFemaleVoice || pickFemaleArabicVoice();
           if (voice) utter.voice = voice;
 
           let finished = false;
@@ -556,7 +124,6 @@
             clearTimeout(safetyTimer);
             playNextInQueue();
           };
-
           utter.onend = finishChunk;
           utter.onerror = finishChunk;
           safetyTimer = setTimeout(finishChunk, estimatedMs + 3000);
@@ -566,197 +133,25 @@
         }
       }
 
-      function speakFullText(text) {
-        const parts = text
-          .split(/(?<=[.،!؟])\s+/)
-          .map((s) => s.trim())
-          .filter(Boolean);
-        speechQueue.push(...(parts.length ? parts : [text]));
-        if (!isSpeaking) playNextInQueue();
-      }
-
-      const welcomeText = "أهلاً بك في غرفة الاستقبال ثلاثية الأبعاد. يمكنك معاينة الأقسام، فتح العقد الذكي، أو سؤالي مباشرة من الدردشة دون انقطاع الصوت.";
-      document.getElementById("replayVoiceBtn").addEventListener("click", () => speakFullText(welcomeText));
-      document.getElementById("stopVoiceBtn").addEventListener("click", stopSpeakingNow);
-
-      // الدردشة مع زر تصغير لا يقطع الصوت
-      const chatDrawer = document.getElementById("chatDrawer");
-      const chatMessages = document.getElementById("chatMessages");
-      const chatInput = document.getElementById("chatInput");
-
-      document.getElementById("toggleChatBtn").addEventListener("click", () => {
-        chatDrawer.classList.add("open");
-        chatDrawer.classList.remove("minimized");
-      });
-      document.getElementById("minChatBtn").addEventListener("click", () => {
-        chatDrawer.classList.toggle("minimized");
-      });
-      document.getElementById("closeChatBtn").addEventListener("click", () => {
-        chatDrawer.classList.remove("open");
-      });
-
-      function appendMsg(text, who) {
-        const div = document.createElement("div");
-        div.className = `msg ${who}`;
-        div.textContent = text;
-        chatMessages.appendChild(div);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-      }
-
-      function replyToQuestion(q) {
-        appendMsg(q, "user");
-        let answer = "يمكنك تبديل المعاينة من الشريط العلوي، أو فتح العقد الذكي من اللوحة الخلفية لتسجيل طلبك.";
-        if (q.includes("مدرسة")) {
-          applyPreview("school");
-          answer = "تمت معاينة نموذج المدرسة الافتراضية ثلاثية الأبعاد. يشمل إدارة الفصول والعقد الذكي ومتابعة الطلاب.";
-        } else if (q.includes("عيادة")) {
-          applyPreview("clinic");
-          answer = "تمت معاينة نموذج العيادة الطبية ثلاثية الأبعاد مع الاستقبال وحجز المواعيد وتنظيم الكشوفات.";
-        } else if (q.includes("عروض")) {
-          document.getElementById("offersModal").classList.add("open");
-          answer = "فتحت لك نافذة العروض والنماذج الأربعة للمعاينة الفورية: المدرسة، العيادة، المستوصف، والسياحة.";
-        } else if (q.includes("عقد")) {
-          document.getElementById("contractModal").classList.add("open");
-          answer = "فتحت لك نافذة العقد الذكي لتعبئة بيانات المؤسسة أو إرسال الطلب مباشرة عبر واتساب.";
+      function speakWithVoice(fallbackText, clipKey = "welcome") {
+        stopSpeakingNow();
+        const clipSrc = VOICE_AUDIO_MAP[clipKey];
+        if (!clipSrc) {
+          speakTextFallback(fallbackText);
+          return;
         }
-        appendMsg(answer, "bot");
-        speakFullText(answer);
-      }
+        isSpeaking = true;
+        speakBar.classList.add("speaking");
+        speakStatus.textContent = "يشغّل التسجيل الصوتي...";
 
-      document.getElementById("chatForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const q = chatInput.value.trim();
-        if (!q) return;
-        chatInput.value = "";
-        replyToQuestion(q);
-      });
-      document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => replyToQuestion(c.dataset.q)));
-
-      // تحكم الكاميرا والتجول
-      let yaw = 0, pitch = 0.05, isDragging = false, lastX = 0, lastY = 0, downX = 0, downY = 0;
-      const moveState = { forward: false, back: false, left: false, right: false, turn: 0 };
-
-      function clampCamera() {
-        camera.position.x = Math.max(-roomW / 2 + 1.2, Math.min(roomW / 2 - 1.2, camera.position.x));
-        camera.position.z = Math.max(-roomD / 2 + 2.2, Math.min(roomD / 2 - 1.2, camera.position.z));
-        camera.position.y = Math.max(1.4, Math.min(roomH - 1.1, camera.position.y));
-        pitch = Math.max(-0.45, Math.min(0.45, pitch));
-      }
-      function applyCameraRotation() { camera.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, 0, "YXZ")); }
-      applyCameraRotation();
-
-      canvas.addEventListener("pointerdown", (e) => { isDragging = true; lastX = downX = e.clientX; lastY = downY = e.clientY; });
-      window.addEventListener("pointermove", (e) => {
-        if (!isDragging) return;
-        yaw -= (e.clientX - lastX) * 0.005; pitch -= (e.clientY - lastY) * 0.004;
-        lastX = e.clientX; lastY = e.clientY;
-        clampCamera(); applyCameraRotation();
-      });
-
-      const raycaster = new THREE.Raycaster();
-      window.addEventListener("pointerup", (e) => {
-        if (!isDragging) return; isDragging = false;
-        if (Math.hypot(e.clientX - downX, e.clientY - downY) >= 7) return;
-        const rect = canvas.getBoundingClientRect();
-        const pointer = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-        raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(interactiveMeshes);
-        if (!hits.length) return;
-        const action = hits[0].object.userData.action;
-        if (action === "contract") document.getElementById("contractModal").classList.add("open");
-        else if (action === "offers") document.getElementById("offersModal").classList.add("open");
-        else if (action === "whatsapp") window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("مرحباً أستاذ عمر، أود الاستفسار عن باقات الغرف ثلاثية الأبعاد.")}`, "_blank", "noopener");
-      });
-
-      document.querySelectorAll("[data-move]").forEach((btn) => {
-        const k = btn.dataset.move;
-        btn.addEventListener("pointerdown", () => (moveState[k] = true));
-        ["pointerup", "pointerleave"].forEach((ev) => btn.addEventListener(ev, () => (moveState[k] = false)));
-      });
-      document.querySelectorAll("[data-turn]").forEach((btn) => {
-        const d = Number(btn.dataset.turn);
-        btn.addEventListener("pointerdown", () => (moveState.turn = d));
-        ["pointerup", "pointerleave"].forEach((ev) => btn.addEventListener(ev, () => (moveState.turn = 0)));
-      });
-      document.getElementById("resetCamBtn").addEventListener("click", () => { camera.position.copy(defaultCamPos); yaw = 0; pitch = 0.05; applyCameraRotation(); });
-
-      const previewThemes = {
-        office: { title: "مكتب الاستقبال 3D", bg: "#1b4f66", stripe: "#2e7d96", shelf: "#0f766e" },
-        school: { title: "معاينة: المدرسة الافتراضية 3D", bg: "#1e3a8a", stripe: "#3b82f6", shelf: "#1d4ed8" },
-        clinic: { title: "معاينة: العيادة الطبية 3D", bg: "#0f766e", stripe: "#2dd4bf", shelf: "#0d9488" },
-        dispensary: { title: "معاينة: المستوصف المتكامل 3D", bg: "#0369a1", stripe: "#38bdf8", shelf: "#0284c7" },
-        tourism: { title: "معاينة: مكتب السياحة 3D", bg: "#92400e", stripe: "#f59e0b", shelf: "#b45309" }
-      };
-      function applyPreview(key) {
-        const t = previewThemes[key] || previewThemes.office;
-        document.getElementById("sceneTitle").textContent = t.title;
-        backMarbleWallMat.map = createStripedMarbleTexture(t.bg, t.stripe, "rgba(255,255,255,0.22)", 3, 1);
-        backMarbleWallMat.map.needsUpdate = true; shelfFrame.material.color.set(t.shelf);
-        document.querySelectorAll("[data-preview]").forEach((b) => b.classList.toggle("active", b.dataset.preview === key));
-        document.getElementById("offersModal").classList.remove("open");
-        showToast("تم تبديل المعاينة إلى: " + t.title);
-      }
-      document.querySelectorAll("[data-preview]").forEach((b) => b.addEventListener("click", () => applyPreview(b.dataset.preview)));
-      document.querySelectorAll("[data-apply-preview]").forEach((b) => b.addEventListener("click", () => applyPreview(b.dataset.applyPreview)));
-      document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => document.getElementById(b.dataset.close).classList.remove("open")));
-
-      document.getElementById("saveContractBtn").addEventListener("click", () => {
-        const list = JSON.parse(localStorage.getItem("contracts_3d_list") || "[]");
-        list.unshift({
-          name: document.getElementById("clientName").value.trim() || "عميل جديد",
-          phone: document.getElementById("clientPhone").value.trim(),
-          category: document.getElementById("clientCategory").value,
-          duration: document.getElementById("clientDuration").value,
-          savedAt: new Date().toISOString()
-        });
-        localStorage.setItem("contracts_3d_list", JSON.stringify(list));
-        showToast("تم حفظ العقد محلياً");
-      });
-      document.getElementById("sendContractWaBtn").addEventListener("click", () => {
-        const text = `طلب عقد 3D:\nالاسم: ${document.getElementById("clientName").value.trim() || "غير محدد"}\nالهاتف: ${document.getElementById("clientPhone").value.trim() || "غير محدد"}\nالفئة: ${document.getElementById("clientCategory").value}\nالمدة: ${document.getElementById("clientDuration").value}`;
-        window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-      });
-
-      const forwardVec = new THREE.Vector3(), rightVec = new THREE.Vector3();
-      let lastFrameTime = 0, frameIndex = 0;
-
-      function animate(now = 0) {
-        requestAnimationFrame(animate);
-        const speed = 0.14;
-        if (moveState.turn) { yaw -= moveState.turn * 0.025; applyCameraRotation(); }
-        camera.getWorldDirection(forwardVec); forwardVec.y = 0; forwardVec.normalize();
-        rightVec.crossVectors(forwardVec, camera.up).normalize();
-        if (moveState.forward) camera.position.addScaledVector(forwardVec, speed);
-        if (moveState.back) camera.position.addScaledVector(forwardVec, -speed);
-        if (moveState.right) camera.position.addScaledVector(rightVec, speed);
-        if (moveState.left) camera.position.addScaledVector(rightVec, -speed);
-        clampCamera();
-
-        if (spriteTexture && spritePlane) {
-          if (isSpeaking) {
-            if (now - lastFrameTime > 380) {
-              lastFrameTime = now;
-              frameIndex = (frameIndex % (SPRITE_FRAMES - 1)) + 1;
-              setFrame(frameIndex);
-            }
-          } else {
-            frameIndex = 0;
-            setFrame(0);
+        playAudioFile(clipSrc, (failed) => {
+          if (failed) {
+            speakTextFallback(fallbackText);
+            return;
           }
-          spritePlane.lookAt(camera.position.x, spritePlane.getWorldPosition(new THREE.Vector3()).y, camera.position.z);
-        } else {
-          fallbackGroup.position.y = Math.sin(now * 0.003) * 0.04;
-        }
-        renderer.render(scene, camera);
+          isSpeaking = false;
+          speakBar.classList.remove("speaking");
+          speakStatus.textContent = "المساعد الافتراضي للأستاذ عمر حسان عبره — جاهز";
+          setFrame(0);
+        });
       }
-      animate();
-
-      window.addEventListener("resize", () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      });
-    })();
-  </script>
-</body>
-</html>
