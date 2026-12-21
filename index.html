@@ -50,18 +50,16 @@
       color: #fff; border-color: transparent;
     }
 
-    /* شريط حالة الكلام أعلى منتصف الشاشة */
+    /* شريط حالة الكلام */
     .speak-bar {
       pointer-events: auto;
       align-self: center;
       display: flex; align-items: center; gap: 6px;
-      background: rgba(15, 23, 42, 0.82); color: #fff;
-      padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: rgba(15, 23, 42, 0.84); color: #fff;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
     }
-    .speak-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: #94a3b8;
-    }
+    .speak-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
     .speak-bar.speaking .speak-dot { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
     .mini-btn {
       border: none; border-radius: 999px; padding: 3px 9px; font-size: 0.72rem;
@@ -84,40 +82,50 @@
     }
     .walk-btn:active { background: #fef08a; transform: scale(0.96); }
 
-    /* درج الدردشة الجانبي/السفلي بدون تغطية الشريط العلوي */
+    /* لوحة دردشة مدمجة وخفيفة قابلة للتصغير دون إيقاف الصوت */
     .chat-drawer {
-      position: fixed; top: 96px; inset-inline-end: 10px; z-index: 35;
-      width: min(350px, calc(100vw - 20px)); max-height: calc(100vh - 175px);
+      position: fixed; top: 104px; inset-inline-end: 10px; z-index: 35;
+      width: min(295px, calc(100vw - 20px)); max-height: 250px;
       display: none; flex-direction: column;
-      background: #fff; border-radius: 18px; border: 2px solid var(--gold);
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28); overflow: hidden;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+      border-radius: 16px; border: 2px solid var(--gold);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22); overflow: hidden;
     }
     .chat-drawer.open { display: flex; }
+    .chat-drawer.minimized { max-height: 42px; }
+    .chat-drawer.minimized .chat-body { display: none; }
     .chat-head {
       background: linear-gradient(135deg, #0f766e, #0284c7); color: #fff;
-      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
-      font-size: 0.88rem; font-weight: 800;
+      padding: 7px 11px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.8rem; font-weight: 800; gap: 6px;
     }
+    .head-actions { display: flex; gap: 4px; }
+    .head-btn {
+      border: none; background: rgba(255, 255, 255, 0.22); color: #fff;
+      width: 26px; height: 26px; border-radius: 8px; font-weight: 800; cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .chat-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
     .chat-messages {
-      padding: 10px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px;
-      background: #f8fafc; font-size: 0.84rem;
+      padding: 8px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 6px;
+      background: #f8fafc; font-size: 0.79rem;
     }
-    .msg { padding: 8px 11px; border-radius: 12px; max-width: 88%; line-height: 1.45; }
+    .msg { padding: 6px 9px; border-radius: 10px; max-width: 90%; line-height: 1.4; }
     .msg.bot { background: #e0f2fe; color: #0f172a; align-self: flex-start; }
     .msg.user { background: #0f766e; color: #fff; align-self: flex-end; }
     .chat-quick {
-      display: flex; gap: 5px; flex-wrap: wrap; padding: 6px 10px; background: #f1f5f9;
+      display: flex; gap: 4px; flex-wrap: wrap; padding: 5px 8px; background: #f1f5f9;
       border-top: 1px solid #e2e8f0;
     }
     .chip {
       border: 1px solid #cbd5e1; background: #fff; border-radius: 999px;
-      padding: 4px 9px; font-size: 0.73rem; font-weight: 700; cursor: pointer;
+      padding: 3px 8px; font-size: 0.69rem; font-weight: 700; cursor: pointer;
     }
     .chat-form {
-      display: flex; gap: 6px; padding: 8px; border-top: 1px solid #e2e8f0; background: #fff;
+      display: flex; gap: 5px; padding: 6px; border-top: 1px solid #e2e8f0; background: #fff;
     }
     .chat-form input {
-      flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.85rem;
+      flex: 1; padding: 6px 8px; border-radius: 9px; border: 1px solid #cbd5e1; font-size: 0.8rem;
     }
 
     /* نوافذ العقد والعروض */
@@ -150,11 +158,11 @@
     .pkg-price { font-weight: 800; color: var(--gold-dark); font-size: 1rem; margin-bottom: 8px; }
     .btn-primary {
       background: linear-gradient(135deg, #0f766e, #0284c7); color: #fff;
-      border: none; border-radius: 11px; padding: 9px 13px; font-weight: 700; cursor: pointer;
+      border: none; border-radius: 10px; padding: 7px 11px; font-weight: 700; cursor: pointer; font-size: 0.8rem;
     }
     .btn-gold {
       background: linear-gradient(135deg, #eab308, #ca8a04); color: #fff;
-      border: none; border-radius: 11px; padding: 9px 13px; font-weight: 700; cursor: pointer;
+      border: none; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer;
     }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
@@ -162,9 +170,9 @@
       width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.92rem;
     }
     .toast {
-      position: fixed; top: 104px; left: 50%; transform: translateX(-50%); z-index: 60;
-      background: #0f766e; color: #fff; padding: 7px 15px; border-radius: 999px;
-      font-size: 0.82rem; font-weight: 700; opacity: 0; transition: opacity 0.2s; pointer-events: none;
+      position: fixed; top: 108px; left: 50%; transform: translateX(-50%); z-index: 60;
+      background: #0f766e; color: #fff; padding: 6px 14px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; opacity: 0; transition: opacity 0.2s; pointer-events: none;
     }
     .toast.show { opacity: 1; }
   </style>
@@ -179,7 +187,7 @@
         <span id="sceneTitle">مكتب الاستقبال 3D</span>
       </div>
       <div class="hud-actions">
-        <button class="hud-btn chat-btn" id="toggleChatBtn">💬 دردشة واستفسار</button>
+        <button class="hud-btn chat-btn" id="toggleChatBtn">💬 دردشة</button>
         <button class="hud-btn active" data-preview="office">المكتب</button>
         <button class="hud-btn" data-preview="school">المدرسة</button>
         <button class="hud-btn" data-preview="clinic">العيادة</button>
@@ -195,25 +203,30 @@
     </div>
   </div>
 
-  <!-- نافذة الدردشة -->
+  <!-- نافذة الدردشة المصغرة -->
   <aside class="chat-drawer" id="chatDrawer" aria-label="دردشة الاستقبال">
     <div class="chat-head">
       <span>💬 المساعد الافتراضي للأستاذ عمر حسان عبره</span>
-      <button class="close-btn" id="closeChatBtn">✕</button>
+      <div class="head-actions">
+        <button class="head-btn" id="minChatBtn" title="تصغير/توسيع">—</button>
+        <button class="head-btn" id="closeChatBtn" title="إخفاء">✕</button>
+      </div>
     </div>
-    <div class="chat-messages" id="chatMessages">
-      <div class="msg bot">أهلاً بك في مكتب الاستقبال ثلاثي الأبعاد. اسألني عن العروض، العقد الذكي، أو معاينة الأقسام.</div>
+    <div class="chat-body">
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg bot">أهلاً بك. اسألني عن العروض أو العقد الذكي أو معاينة الأقسام.</div>
+      </div>
+      <div class="chat-quick">
+        <button class="chip" data-q="ما هي العروض المتاحة؟">العروض</button>
+        <button class="chip" data-q="كيف أفتح العقد الذكي؟">العقد</button>
+        <button class="chip" data-q="عاين نموذج المدرسة">المدرسة</button>
+        <button class="chip" data-q="عاين نموذج العيادة">العيادة</button>
+      </div>
+      <form class="chat-form" id="chatForm">
+        <input type="text" id="chatInput" placeholder="اكتب سؤالك..." autocomplete="off" />
+        <button class="btn-primary" type="submit">إرسال</button>
+      </form>
     </div>
-    <div class="chat-quick">
-      <button class="chip" data-q="ما هي العروض المتاحة؟">العروض</button>
-      <button class="chip" data-q="كيف أفتح العقد الذكي؟">العقد الذكي</button>
-      <button class="chip" data-q="عاين نموذج المدرسة">معاينة المدرسة</button>
-      <button class="chip" data-q="عاين نموذج العيادة">معاينة العيادة</button>
-    </div>
-    <form class="chat-form" id="chatForm">
-      <input type="text" id="chatInput" placeholder="اكتب سؤالك هنا..." autocomplete="off" />
-      <button class="btn-primary" type="submit">إرسال</button>
-    </form>
   </aside>
 
   <div class="walk-pad" aria-label="أزرار التجول">
@@ -304,21 +317,17 @@
     (function () {
       const WA_NUMBER = "967700000000";
       const AVATAR_SPRITE_PATH = "./avatar_idle.png";
-      const SPRITE_COLS = 3;
-      const SPRITE_ROWS = 2;
-      const SPRITE_FRAMES = 6;
+      const SPRITE_COLS = 3, SPRITE_ROWS = 2, SPRITE_FRAMES = 6;
 
       const canvas = document.getElementById("scene-canvas");
       const toast = document.getElementById("toast");
       const showToast = (msg) => {
-        toast.textContent = msg;
-        toast.classList.add("show");
+        toast.textContent = msg; toast.classList.add("show");
         setTimeout(() => toast.classList.remove("show"), 2400);
       };
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color("#dbeafe");
-
       const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 120);
       const defaultCamPos = new THREE.Vector3(0, 2.2, 8.2);
       camera.position.copy(defaultCamPos);
@@ -333,22 +342,16 @@
       scene.add(dirLight);
 
       function createStripedMarbleTexture(baseHex, stripeHex, veinHex, repeatX = 3, repeatY = 1) {
-        const c = document.createElement("canvas");
-        c.width = 512; c.height = 512;
+        const c = document.createElement("canvas"); c.width = 512; c.height = 512;
         const ctx = c.getContext("2d");
         const grad = ctx.createLinearGradient(0, 0, 512, 512);
         grad.addColorStop(0, baseHex); grad.addColorStop(0.52, stripeHex); grad.addColorStop(1, baseHex);
         ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 512);
-
         for (let s = 0; s < 14; s++) {
-          const rad = ctx.createRadialGradient(
-            Math.random() * 512, Math.random() * 512, 12,
-            Math.random() * 512, Math.random() * 512, 170
-          );
+          const rad = ctx.createRadialGradient(Math.random() * 512, Math.random() * 512, 12, Math.random() * 512, Math.random() * 512, 170);
           rad.addColorStop(0, veinHex); rad.addColorStop(1, "rgba(255,255,255,0)");
           ctx.fillStyle = rad; ctx.fillRect(0, 0, 512, 512);
         }
-
         const goldGrad = ctx.createLinearGradient(0, 0, 512, 512);
         goldGrad.addColorStop(0, "#f5d061"); goldGrad.addColorStop(0.5, "#d49b27"); goldGrad.addColorStop(1, "#fff0b3");
         const veins = [
@@ -366,8 +369,7 @@
           }
           ctx.stroke(); ctx.restore();
         });
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(repeatX, repeatY);
+        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(repeatX, repeatY);
         return tex;
       }
 
@@ -380,8 +382,7 @@
           ctx.strokeStyle = "rgba(234, 179, 8, 0.45)"; ctx.lineWidth = 3;
           ctx.strokeRect(x * tile + 1.5, y * tile + 1.5, tile - 3, tile - 3);
         }
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(4, 4);
+        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(4, 4);
         return tex;
       }
 
@@ -407,7 +408,6 @@
       const roomW = 18, roomH = 7.2, roomD = 16;
       const floor = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomD), new THREE.MeshStandardMaterial({ map: createFloorTexture(), roughness: 0.35 }));
       floor.rotation.x = -Math.PI / 2; scene.add(floor);
-
       const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomD), new THREE.MeshStandardMaterial({ color: "#f8fafc", roughness: 0.6 }));
       ceiling.rotation.x = Math.PI / 2; ceiling.position.y = roomH; scene.add(ceiling);
 
@@ -473,11 +473,38 @@
       });
       scene.add(avatarGroup);
 
-      // نظام الصوت والمزامنة مع الحركة
-      let isSpeaking = false;
-      let fallbackSpeakTimer = null;
+      // نظام صوت ذكوري مستقر مع طابور إكمال الجمل دون انقطاع
       const speakBar = document.getElementById("speakBar");
       const speakStatus = document.getElementById("speakStatus");
+      let isSpeaking = false;
+      let speechQueue = [];
+      let safetyTimer = null;
+      let cachedMaleVoice = null;
+
+      function pickMaleArabicVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+        const maleHints = ["male", "man", "hamed", "tariq", "tarik", "naayf", "salem", "omar", "rami", "majed", "maged", "ar-xa", "ar-sa"];
+        const femaleHints = ["female", "woman", "salma", "hoda", "laila", "layla", "zeinab", "zaina", "fatima", "amira"];
+
+        const arVoices = voices.filter((v) => /ar/i.test(v.lang));
+        const pool = arVoices.length ? arVoices : voices;
+
+        const explicitMale = pool.find((v) => {
+          const n = `${v.name} ${v.lang}`.toLowerCase();
+          return maleHints.some((h) => n.includes(h)) && !femaleHints.some((f) => n.includes(f));
+        });
+        if (explicitMale) return explicitMale;
+
+        const nonFemaleAr = arVoices.find((v) => !femaleHints.some((f) => v.name.toLowerCase().includes(f)));
+        return nonFemaleAr || arVoices[0] || null;
+      }
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.onvoiceschanged = () => { cachedMaleVoice = pickMaleArabicVoice(); };
+        cachedMaleVoice = pickMaleArabicVoice();
+      }
 
       function setFrame(idx) {
         if (!spriteTexture) return;
@@ -487,47 +514,86 @@
         spriteTexture.offset.y = (SPRITE_ROWS - 1 - row) / SPRITE_ROWS;
       }
 
-      function stopSpeaking() {
+      function stopSpeakingNow() {
+        speechQueue = [];
         isSpeaking = false;
-        clearTimeout(fallbackSpeakTimer);
+        clearTimeout(safetyTimer);
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
         speakBar.classList.remove("speaking");
         speakStatus.textContent = "المساعد الافتراضي للأستاذ عمر حسان عبره — متوقف";
         setFrame(0);
       }
 
-      function speakAndAnimate(text) {
-        stopSpeaking();
+      function playNextInQueue() {
+        if (!speechQueue.length) {
+          isSpeaking = false;
+          clearTimeout(safetyTimer);
+          speakBar.classList.remove("speaking");
+          speakStatus.textContent = "المساعد الافتراضي للأستاذ عمر حسان عبره — جاهز";
+          setFrame(0);
+          return;
+        }
+        const chunk = speechQueue.shift();
         isSpeaking = true;
         speakBar.classList.add("speaking");
         speakStatus.textContent = "يتحدث الآن...";
 
-        const durationMs = Math.max(2200, Math.min(9000, text.length * 75));
-        fallbackSpeakTimer = setTimeout(() => {
-          if (isSpeaking) stopSpeaking();
-        }, durationMs);
+        clearTimeout(safetyTimer);
+        const estimatedMs = Math.max(3500, chunk.length * 115);
 
         if ("speechSynthesis" in window) {
-          const utter = new SpeechSynthesisUtterance(text);
+          const utter = new SpeechSynthesisUtterance(chunk);
           utter.lang = "ar-SA";
-          utter.rate = 1.0;
-          utter.onend = () => stopSpeaking();
-          utter.onerror = () => {};
+          utter.rate = 0.96;
+          utter.pitch = 0.78;
+          const voice = cachedMaleVoice || pickMaleArabicVoice();
+          if (voice) utter.voice = voice;
+
+          let finished = false;
+          const finishChunk = () => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(safetyTimer);
+            playNextInQueue();
+          };
+
+          utter.onend = finishChunk;
+          utter.onerror = finishChunk;
+          safetyTimer = setTimeout(finishChunk, estimatedMs + 3000);
           window.speechSynthesis.speak(utter);
+        } else {
+          safetyTimer = setTimeout(playNextInQueue, estimatedMs);
         }
       }
 
-      const welcomeText = "أهلاً بك في غرفة الاستقبال ثلاثية الأبعاد. يمكنك معاينة الأقسام، فتح العقد الذكي، أو سؤالي مباشرة من الدردشة.";
-      document.getElementById("replayVoiceBtn").addEventListener("click", () => speakAndAnimate(welcomeText));
-      document.getElementById("stopVoiceBtn").addEventListener("click", stopSpeaking);
+      function speakFullText(text) {
+        const parts = text
+          .split(/(?<=[.،!؟])\s+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        speechQueue.push(...(parts.length ? parts : [text]));
+        if (!isSpeaking) playNextInQueue();
+      }
 
-      // الدردشة والرد التفاعلي
+      const welcomeText = "أهلاً بك في غرفة الاستقبال ثلاثية الأبعاد. يمكنك معاينة الأقسام، فتح العقد الذكي، أو سؤالي مباشرة من الدردشة دون انقطاع الصوت.";
+      document.getElementById("replayVoiceBtn").addEventListener("click", () => speakFullText(welcomeText));
+      document.getElementById("stopVoiceBtn").addEventListener("click", stopSpeakingNow);
+
+      // الدردشة مع زر تصغير لا يقطع الصوت
       const chatDrawer = document.getElementById("chatDrawer");
       const chatMessages = document.getElementById("chatMessages");
       const chatInput = document.getElementById("chatInput");
 
-      document.getElementById("toggleChatBtn").addEventListener("click", () => chatDrawer.classList.toggle("open"));
-      document.getElementById("closeChatBtn").addEventListener("click", () => chatDrawer.classList.remove("open"));
+      document.getElementById("toggleChatBtn").addEventListener("click", () => {
+        chatDrawer.classList.add("open");
+        chatDrawer.classList.remove("minimized");
+      });
+      document.getElementById("minChatBtn").addEventListener("click", () => {
+        chatDrawer.classList.toggle("minimized");
+      });
+      document.getElementById("closeChatBtn").addEventListener("click", () => {
+        chatDrawer.classList.remove("open");
+      });
 
       function appendMsg(text, who) {
         const div = document.createElement("div");
@@ -542,19 +608,19 @@
         let answer = "يمكنك تبديل المعاينة من الشريط العلوي، أو فتح العقد الذكي من اللوحة الخلفية لتسجيل طلبك.";
         if (q.includes("مدرسة")) {
           applyPreview("school");
-          answer = "تمت معاينة نموذج المدرسة الافتراضية ثلاثية الأبعاد. يشمل إدارة الفصول والعقد الذكي.";
+          answer = "تمت معاينة نموذج المدرسة الافتراضية ثلاثية الأبعاد. يشمل إدارة الفصول والعقد الذكي ومتابعة الطلاب.";
         } else if (q.includes("عيادة")) {
           applyPreview("clinic");
-          answer = "تمت معاينة نموذج العيادة الطبية ثلاثية الأبعاد مع الاستقبال وحجز المواعيد.";
+          answer = "تمت معاينة نموذج العيادة الطبية ثلاثية الأبعاد مع الاستقبال وحجز المواعيد وتنظيم الكشوفات.";
         } else if (q.includes("عروض")) {
           document.getElementById("offersModal").classList.add("open");
-          answer = "فتحت لك نافذة العروض والنماذج الأربعة للمعاينة الفورية.";
+          answer = "فتحت لك نافذة العروض والنماذج الأربعة للمعاينة الفورية: المدرسة، العيادة، المستوصف، والسياحة.";
         } else if (q.includes("عقد")) {
           document.getElementById("contractModal").classList.add("open");
-          answer = "فتحت لك نافذة العقد الذكي لتعبئة البيانات أو إرسالها عبر واتساب.";
+          answer = "فتحت لك نافذة العقد الذكي لتعبئة بيانات المؤسسة أو إرسال الطلب مباشرة عبر واتساب.";
         }
         appendMsg(answer, "bot");
-        speakAndAnimate(answer);
+        speakFullText(answer);
       }
 
       document.getElementById("chatForm").addEventListener("submit", (e) => {
