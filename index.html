@@ -21,7 +21,6 @@
     }
     #scene-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 
-    /* شريط علوي خفيف */
     .hud-top {
       position: fixed; top: 10px; inset-inline: 10px; z-index: 20;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
@@ -43,7 +42,6 @@
     }
     .hud-btn.active { background: linear-gradient(135deg, #0f766e, #0284c7); color: #fff; border-color: transparent; }
 
-    /* لوحة التجول السفلية */
     .walk-pad {
       position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 20;
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
@@ -59,7 +57,6 @@
     }
     .walk-btn:active { background: #fef08a; transform: scale(0.96); }
 
-    /* نوافذ العقد، العروض والمعاينة، وواتساب */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 40; display: none;
       align-items: center; justify-content: center; padding: 14px;
@@ -111,7 +108,6 @@
 <body>
   <canvas id="scene-canvas"></canvas>
 
-  <!-- شريط علوي -->
   <div class="hud-top">
     <div class="hud-badge">
       <span>🏛️</span>
@@ -126,7 +122,6 @@
     </div>
   </div>
 
-  <!-- أزرار التجول داخل الغرفة -->
   <div class="walk-pad" aria-label="أزرار التجول">
     <button class="walk-btn" data-move="forward" title="تقدم">↑</button>
     <button class="walk-btn" data-move="back" title="رجوع">↓</button>
@@ -137,7 +132,6 @@
     <button class="walk-btn" id="resetCamBtn" title="إعادة ضبط">⌖</button>
   </div>
 
-  <!-- نافذة العقد الذكي -->
   <div class="modal-backdrop" id="contractModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -178,7 +172,6 @@
     </div>
   </div>
 
-  <!-- نافذة العروض والأسعار + المعاينة -->
   <div class="modal-backdrop" id="offersModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -216,6 +209,11 @@
   <script>
     (function () {
       const WA_NUMBER = "967700000000";
+      const AVATAR_SPRITE_PATH = "./avatar_idle.png";
+      const SPRITE_COLS = 3;
+      const SPRITE_ROWS = 2;
+      const SPRITE_FRAMES = 6;
+
       const canvas = document.getElementById("scene-canvas");
       const toast = document.getElementById("toast");
       const showToast = (msg) => {
@@ -224,7 +222,6 @@
         setTimeout(() => toast.classList.remove("show"), 2400);
       };
 
-      // إعداد المشهد والكاميرا
       const scene = new THREE.Scene();
       scene.background = new THREE.Color("#dbeafe");
 
@@ -236,13 +233,11 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
-      // إضاءة مشرقة
       scene.add(new THREE.AmbientLight(0xffffff, 0.9));
       const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.85);
       dirLight.position.set(6, 12, 8);
       scene.add(dirLight);
 
-      // رخام بعروق ذهبية متشابكة للجدران
       function createStripedMarbleTexture(baseHex, stripeHex, veinHex, repeatX = 3, repeatY = 1) {
         const c = document.createElement("canvas");
         c.width = 512; c.height = 512;
@@ -313,7 +308,6 @@
         return tex;
       }
 
-      // بلاط أرضية رخام ملون واضح
       function createFloorTexture() {
         const c = document.createElement("canvas");
         c.width = 512; c.height = 512;
@@ -334,7 +328,6 @@
         return tex;
       }
 
-      // لوحة نصية ثلاثية الأبعاد
       function createTextTexture(text, bg = "#0f766e", fg = "#ffffff") {
         const c = document.createElement("canvas");
         c.width = 512; c.height = 160;
@@ -352,10 +345,20 @@
         return new THREE.CanvasTexture(c);
       }
 
-      // أبعاد الغرفة
+      function createShadowTexture() {
+        const c = document.createElement("canvas");
+        c.width = 128; c.height = 128;
+        const ctx = c.getContext("2d");
+        const grad = ctx.createRadialGradient(64, 64, 8, 64, 64, 60);
+        grad.addColorStop(0, "rgba(15, 23, 42, 0.42)");
+        grad.addColorStop(1, "rgba(15, 23, 42, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      }
+
       const roomW = 18, roomH = 7.2, roomD = 16;
 
-      // الأرضية والسقف
       const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(roomW, roomD),
         new THREE.MeshStandardMaterial({ map: createFloorTexture(), roughness: 0.35 })
@@ -371,7 +374,6 @@
       ceiling.position.y = roomH;
       scene.add(ceiling);
 
-      // الجدران بالرخام المخطط ذي العروق الذهبية
       const backMarbleWallMat = new THREE.MeshStandardMaterial({
         map: createStripedMarbleTexture("#1b4f66", "#2e7d96", "rgba(255,255,255,0.22)", 3, 1),
         roughness: 0.3,
@@ -402,10 +404,8 @@
       rightWall.position.set(roomW / 2, roomH / 2, 0);
       scene.add(rightWall);
 
-      // خطوط خشب الساج الفاصلة بين الأرضية والجدران وبين السقف والجدران (على الجدران الأربعة)
       const teakMat = new THREE.MeshStandardMaterial({ color: "#854d0e", roughness: 0.55, metalness: 0.08 });
-      const trimHeights = [0.14, roomH - 0.14];
-      trimHeights.forEach((ty) => {
+      [0.14, roomH - 0.14].forEach((ty) => {
         const backTrim = new THREE.Mesh(new THREE.BoxGeometry(roomW, 0.24, 0.16), teakMat);
         backTrim.position.set(0, ty, -roomD / 2 + 0.08);
         const frontTrim = new THREE.Mesh(new THREE.BoxGeometry(roomW, 0.24, 0.16), teakMat);
@@ -417,7 +417,6 @@
         scene.add(backTrim, frontTrim, leftTrim, rightTrim);
       });
 
-      // مكتبة خلفية معمارية في الدور العلوي تضم أزرار التعاقد والعروض والمعاينة وواتساب
       const shelfGroup = new THREE.Group();
       shelfGroup.position.set(0, 3.85, -roomD / 2 + 0.55);
 
@@ -453,7 +452,6 @@
       });
       scene.add(shelfGroup);
 
-      // المكتب التنفيذي الفخم الواضح + الكرسي العسلي
       const deskGroup = new THREE.Group();
       deskGroup.position.set(0, 0, -2.4);
       const deskTop = new THREE.Mesh(
@@ -485,7 +483,6 @@
       deskGroup.add(chairSeat);
       scene.add(deskGroup);
 
-      // 5 كراسي انتظار مبطنة حقيقية بأرجل على اليمين
       const cushionMat = new THREE.MeshStandardMaterial({ color: "#0284c7", roughness: 0.45 });
       const cushionTopMat = new THREE.MeshStandardMaterial({ color: "#fef3c7", roughness: 0.55 });
       const legMat = new THREE.MeshStandardMaterial({ color: "#334155", roughness: 0.3, metalness: 0.65 });
@@ -497,27 +494,20 @@
         const chairGroup = new THREE.Group();
         chairGroup.position.set(cx, 0, cz);
 
-        // 4 أرجل معدنية واضحة
-        const legOffsets = [[-0.44, -0.4], [0.44, -0.4], [-0.44, 0.4], [0.44, 0.4]];
-        legOffsets.forEach(([lx, lz]) => {
+        [[-0.44, -0.4], [0.44, -0.4], [-0.44, 0.4], [0.44, 0.4]].forEach(([lx, lz]) => {
           const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.035, 0.52, 10), legMat);
           leg.position.set(lx, 0.26, lz);
           chairGroup.add(leg);
         });
 
-        // قاعدة المقعد + بطانة مريحة
         const seatBase = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.14, 0.96), chairFrameMat);
         seatBase.position.set(0, 0.56, 0);
         const seatPad = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.13, 0.88), cushionTopMat);
         seatPad.position.set(0, 0.68, 0);
-
-        // مسند الظهر المبطن + إطار
         const backFrame = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.84, 0.94), chairFrameMat);
         backFrame.position.set(0.46, 1.05, 0);
         const backPad = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.74, 0.84), cushionMat);
         backPad.position.set(0.37, 1.06, 0);
-
-        // مساند ذراعين
         const armL = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 0.12), chairFrameMat);
         armL.position.set(0.12, 0.92, -0.46);
         const armR = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 0.12), chairFrameMat);
@@ -527,53 +517,83 @@
         scene.add(chairGroup);
       }
 
-      // طاولة ضيافة مذهلة ذات أرجل واضحة أمام كراسي الانتظار
       const coffeeTable = new THREE.Group();
       coffeeTable.position.set(roomW / 2 - 3.35, 0, -1.2);
-
       const tableTop = new THREE.Mesh(
         new THREE.BoxGeometry(1.15, 0.12, 5.2),
         new THREE.MeshStandardMaterial({ color: "#0f766e", roughness: 0.22, metalness: 0.3 })
       );
       tableTop.position.y = 0.66;
       coffeeTable.add(tableTop);
-
       const tableGoldEdge = new THREE.Mesh(
         new THREE.BoxGeometry(1.2, 0.04, 5.26),
         new THREE.MeshStandardMaterial({ color: "#eab308", roughness: 0.25, metalness: 0.75 })
       );
       tableGoldEdge.position.y = 0.6;
       coffeeTable.add(tableGoldEdge);
-
-      const tableLegs = [
-        [-0.46, -2.2], [0.46, -2.2],
-        [-0.46, 0], [0.46, 0],
-        [-0.46, 2.2], [0.46, 2.2]
-      ];
-      tableLegs.forEach(([tx, tz]) => {
+      [[-0.46, -2.2], [0.46, -2.2], [-0.46, 0], [0.46, 0], [-0.46, 2.2], [0.46, 2.2]].forEach(([tx, tz]) => {
         const tLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.6, 12), legMat);
         tLeg.position.set(tx, 0.3, tz);
         coffeeTable.add(tLeg);
       });
       scene.add(coffeeTable);
 
-      // مجسم المساعد الافتراضي
+      // مجسم المساعد الافتراضي (لوحة 3x2 مع سقوط احتياطي إذا لم تُحمّل الصورة)
       const avatarGroup = new THREE.Group();
       avatarGroup.position.set(-3.4, 0, -2.6);
-      const body = new THREE.Mesh(
+
+      const shadowDisc = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.5, 0.65),
+        new THREE.MeshBasicMaterial({ map: createShadowTexture(), transparent: true, depthWrite: false })
+      );
+      shadowDisc.rotation.x = -Math.PI / 2;
+      shadowDisc.position.y = 0.02;
+      avatarGroup.add(shadowDisc);
+
+      const fallbackGroup = new THREE.Group();
+      const fbBody = new THREE.Mesh(
         new THREE.CylinderGeometry(0.35, 0.45, 1.35, 16),
         new THREE.MeshStandardMaterial({ color: "#0f766e" })
       );
-      body.position.y = 0.7;
-      const head = new THREE.Mesh(
+      fbBody.position.y = 0.7;
+      const fbHead = new THREE.Mesh(
         new THREE.SphereGeometry(0.32, 16, 16),
         new THREE.MeshStandardMaterial({ color: "#fde68a" })
       );
-      head.position.y = 1.72;
-      avatarGroup.add(body, head);
+      fbHead.position.y = 1.72;
+      fallbackGroup.add(fbBody, fbHead);
+      avatarGroup.add(fallbackGroup);
+
+      let spriteTexture = null;
+      let spritePlane = null;
+
+      const texLoader = new THREE.TextureLoader();
+      texLoader.load(
+        AVATAR_SPRITE_PATH,
+        (tex) => {
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.repeat.set(1 / SPRITE_COLS, 1 / SPRITE_ROWS);
+          spriteTexture = tex;
+
+          const plane = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.85, 2.55),
+            new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.15, side: THREE.DoubleSide })
+          );
+          plane.position.y = 1.28;
+          avatarGroup.add(plane);
+          spritePlane = plane;
+          fallbackGroup.visible = false;
+          showToast("تم تحميل الأفاتار داخل مكتب الاستقبال");
+        },
+        undefined,
+        () => {
+          showToast("لم يُعثر على avatar_idle.png — تم الإبقاء على المجسم البديل");
+        }
+      );
+
       scene.add(avatarGroup);
 
-      // تحكم الكاميرا باللمس والماوس مع منع اختراق الجدران والطيران
       let yaw = 0, pitch = 0.05;
       let isDragging = false, lastX = 0, lastY = 0, downX = 0, downY = 0;
       const moveState = { forward: false, back: false, left: false, right: false, turn: 0 };
@@ -586,8 +606,7 @@
       }
 
       function applyCameraRotation() {
-        const euler = new THREE.Euler(pitch, yaw, 0, "YXZ");
-        camera.quaternion.setFromEuler(euler);
+        camera.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, 0, "YXZ"));
       }
       applyCameraRotation();
 
@@ -611,8 +630,7 @@
       window.addEventListener("pointerup", (e) => {
         if (!isDragging) return;
         isDragging = false;
-        const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
-        if (dist < 7) handleClickRaycast(e.clientX, e.clientY);
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) < 7) handleClickRaycast(e.clientX, e.clientY);
       });
 
       const raycaster = new THREE.Raycaster();
@@ -634,7 +652,6 @@
         }
       }
 
-      // أزرار التجول
       document.querySelectorAll("[data-move]").forEach((btn) => {
         const key = btn.dataset.move;
         const on = () => (moveState[key] = true);
@@ -659,7 +676,6 @@
         applyCameraRotation();
       });
 
-      // معاينة النماذج الأربعة
       const previewThemes = {
         office: { title: "مكتب الاستقبال 3D", bg: "#1b4f66", stripe: "#2e7d96", shelf: "#0f766e" },
         school: { title: "معاينة: المدرسة الافتراضية 3D", bg: "#1e3a8a", stripe: "#3b82f6", shelf: "#1d4ed8" },
@@ -682,7 +698,6 @@
       document.querySelectorAll("[data-preview]").forEach((b) => b.addEventListener("click", () => applyPreview(b.dataset.preview)));
       document.querySelectorAll("[data-apply-preview]").forEach((b) => b.addEventListener("click", () => applyPreview(b.dataset.applyPreview)));
 
-      // إغلاق النوافذ وحفظ العقد
       document.querySelectorAll("[data-close]").forEach((b) => {
         b.addEventListener("click", () => document.getElementById(b.dataset.close).classList.remove("open"));
       });
@@ -710,10 +725,12 @@
         window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
       });
 
-      // حلقة الحركة
       const forwardVec = new THREE.Vector3();
       const rightVec = new THREE.Vector3();
-      function animate() {
+      let lastFrameTime = 0;
+      let frameIndex = 0;
+
+      function animate(now = 0) {
         requestAnimationFrame(animate);
         const speed = 0.14;
         if (moveState.turn) {
@@ -731,7 +748,21 @@
         if (moveState.left) camera.position.addScaledVector(rightVec, -speed);
 
         clampCamera();
-        avatarGroup.position.y = Math.sin(Date.now() * 0.003) * 0.04;
+
+        if (spriteTexture && spritePlane) {
+          if (now - lastFrameTime > 420) {
+            lastFrameTime = now;
+            frameIndex = (frameIndex + 1) % SPRITE_FRAMES;
+            const col = frameIndex % SPRITE_COLS;
+            const row = Math.floor(frameIndex / SPRITE_COLS);
+            spriteTexture.offset.x = col / SPRITE_COLS;
+            spriteTexture.offset.y = (SPRITE_ROWS - 1 - row) / SPRITE_ROWS;
+          }
+          spritePlane.lookAt(camera.position.x, spritePlane.getWorldPosition(new THREE.Vector3()).y, camera.position.z);
+        } else {
+          fallbackGroup.position.y = Math.sin(now * 0.003) * 0.04;
+        }
+
         renderer.render(scene, camera);
       }
       animate();
