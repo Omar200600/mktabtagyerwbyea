@@ -36,7 +36,7 @@
       padding: 6px 12px; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
       display: flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 800;
     }
-    .hud-actions { pointer-events: auto; display: flex; gap: 5px; flex-wrap: wrap; }
+    .hud-actions { pointer-events: auto; display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
     .hud-btn {
       border: 1px solid rgba(15, 118, 110, 0.25); background: var(--glass);
       backdrop-filter: blur(10px); color: var(--ink); border-radius: 11px;
@@ -52,28 +52,54 @@
     .hud-btn.room-expo { background: linear-gradient(135deg, #047857, #10b981); color: #fff; border-color: transparent; }
     .hud-btn.room-corridor { background: linear-gradient(135deg, #6d28d9, #8b5cf6); color: #fff; border-color: transparent; }
 
+    /* لوحة نسختك المطابقة: قابلة للطي والرفع بجانب الأزرار دون إغلاق نهائي */
     .pitch-strip {
       pointer-events: auto;
       align-self: center;
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
-      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px);
-      border: 1px solid rgba(234, 179, 8, 0.75); border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
+      border: 1px solid rgba(234, 179, 8, 0.8); border-radius: 999px;
       padding: 4px 12px; font-size: 0.74rem; font-weight: 800; color: #0f172a;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
       max-width: 96vw;
+      transition: all 0.22s ease;
     }
-    .pitch-strip.hidden { display: none; }
+    .pitch-strip.collapsed {
+      position: fixed;
+      top: 8px;
+      inset-inline-end: 8px;
+      align-self: auto;
+      z-index: 25;
+      padding: 4px 10px;
+      gap: 6px;
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.95), rgba(2, 132, 199, 0.95));
+      color: #fff;
+      border-color: rgba(250, 204, 21, 0.9);
+      cursor: pointer;
+    }
+    .pitch-strip.collapsed .pitch-text,
+    .pitch-strip.collapsed .pitch-cta {
+      display: none;
+    }
     .pitch-tag {
       background: linear-gradient(135deg, #0f766e, #0284c7);
       color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem;
+    }
+    .pitch-strip.collapsed .pitch-tag {
+      background: rgba(255, 255, 255, 0.2);
     }
     .pitch-cta {
       border: none; border-radius: 999px; padding: 3px 9px; font-size: 0.7rem;
       font-weight: 800; cursor: pointer; background: #fef08a; color: #0f172a;
     }
-    .pitch-close {
-      border: none; background: transparent; color: #64748b; font-weight: 800;
-      cursor: pointer; padding: 0 4px; font-size: 0.82rem;
+    .pitch-toggle {
+      border: none; background: rgba(15, 23, 42, 0.08); color: #0f172a; font-weight: 800;
+      cursor: pointer; border-radius: 999px; padding: 2px 7px; font-size: 0.75rem;
+      line-height: 1.2;
+    }
+    .pitch-strip.collapsed .pitch-toggle {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
     }
 
     .speak-bar {
@@ -221,11 +247,11 @@
       </div>
     </div>
 
-    <div class="pitch-strip" id="pitchStrip">
+    <div class="pitch-strip" id="pitchStrip" title="اضغط لطي اللوحة أو إعادتها">
       <span class="pitch-tag">نسخة مطابقة</span>
-      <span>مكتبك أو مدرستك أو عيادتك... كما هي تمامًا، بنسخة ثلاثية الأبعاد مطابقة للواقع.</span>
+      <span class="pitch-text">مكتبك أو مدرستك أو عيادتك... كما هي تمامًا، بنسخة ثلاثية الأبعاد مطابقة للواقع.</span>
       <button class="pitch-cta" id="pitchContractBtn">اطلب نسختك</button>
-      <button class="pitch-close" id="hidePitchBtn" title="إخفاء العبارة">✕</button>
+      <button class="pitch-toggle" id="togglePitchBtn" title="طي أو فتح اللوحة">▾ طي</button>
     </div>
 
     <div class="speak-bar" id="speakBar">
@@ -894,10 +920,27 @@
       document.getElementById("pitchVoiceBtn").addEventListener("click", () => speakFullText(pitchText));
       document.getElementById("stopVoiceBtn").addEventListener("click", stopSpeakingNow);
 
-      document.getElementById("hidePitchBtn").addEventListener("click", () => {
-        document.getElementById("pitchStrip").classList.add("hidden");
+      const pitchStrip = document.getElementById("pitchStrip");
+      const togglePitchBtn = document.getElementById("togglePitchBtn");
+      let isPitchCollapsed = false;
+
+      function setPitchCollapsed(collapsed) {
+        isPitchCollapsed = collapsed;
+        pitchStrip.classList.toggle("collapsed", collapsed);
+        togglePitchBtn.textContent = collapsed ? "▴ فتح" : "▾ طي";
+      }
+
+      togglePitchBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setPitchCollapsed(!isPitchCollapsed);
       });
-      document.getElementById("pitchContractBtn").addEventListener("click", () => {
+
+      pitchStrip.addEventListener("click", () => {
+        if (isPitchCollapsed) setPitchCollapsed(false);
+      });
+
+      document.getElementById("pitchContractBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
         document.getElementById("contractModal").classList.add("open");
         speakFullText("تفضل بتعبئة بيانات مكانك لنصنع لك نسخة ثلاثية الأبعاد مطابقة له.");
       });
