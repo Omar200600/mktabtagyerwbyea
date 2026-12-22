@@ -52,7 +52,6 @@
     .hud-btn.room-expo { background: linear-gradient(135deg, #047857, #10b981); color: #fff; border-color: transparent; }
     .hud-btn.room-corridor { background: linear-gradient(135deg, #6d28d9, #8b5cf6); color: #fff; border-color: transparent; }
 
-    /* لوحة نسختك المطابقة: قابلة للطي والرفع بجانب الأزرار دون إغلاق نهائي */
     .pitch-strip {
       pointer-events: auto;
       align-self: center;
@@ -405,7 +404,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     (function () {
-      const WA_NUMBER = "967700000000";
+      const WA_NUMBER = "997737219181";
       const AVATAR_SPRITE_PATH = "./avatar_idle.png";
       const ROOMS = {
         tourism: {
@@ -449,8 +448,32 @@
       const showToast = (msg) => {
         toast.textContent = msg;
         toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 2400);
+        setTimeout(() => toast.classList.remove("show"), 2600);
       };
+
+      function sanitizeWhatsAppNumber(raw) {
+        return String(raw || "").replace(/\D+/g, "");
+      }
+
+      function buildWhatsAppUrl(rawPhone, message) {
+        const phone = sanitizeWhatsAppNumber(rawPhone);
+        if (!phone || phone.length < 8) return "";
+        const normalizedText = String(message || "").replace(/\r?\n/g, "\r\n");
+        return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(normalizedText)}`;
+      }
+
+      function openWhatsAppMessage(message) {
+        const url = buildWhatsAppUrl(WA_NUMBER, message);
+        if (!url) {
+          showToast("رقم الواتساب غير صالح");
+          return;
+        }
+        const win = window.open(url, "_blank", "noopener,noreferrer");
+        if (!win) {
+          window.location.href = url;
+        }
+        showToast("جاري فتح واتساب على الرقم " + sanitizeWhatsAppNumber(WA_NUMBER));
+      }
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color("#dbeafe");
@@ -1127,8 +1150,15 @@
         const phone = document.getElementById("clientPhone").value.trim() || "غير محدد";
         const category = document.getElementById("clientCategory").value;
         const duration = document.getElementById("clientDuration").value;
-        const text = `طلب نسخة مطابقة 3D:\nالاسم: ${name}\nالهاتف: ${phone}\nالفئة: ${category}\nالمدة: ${duration}`;
-        window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+        const createdAt = new Date().toLocaleString("ar-YE");
+        const text =
+          `طلب نسخة مطابقة 3D\n` +
+          `الاسم: ${name}\n` +
+          `الهاتف: ${phone}\n` +
+          `الفئة: ${category}\n` +
+          `المدة: ${duration}\n` +
+          `التاريخ: ${createdAt}`;
+        openWhatsAppMessage(text);
       });
 
       const forwardVec = new THREE.Vector3();
