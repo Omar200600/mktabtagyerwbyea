@@ -52,11 +52,44 @@
       background: linear-gradient(135deg, #92400e, #f59e0b);
       color: #fff; border-color: transparent;
     }
+    .hud-btn.room-clinic {
+      background: linear-gradient(135deg, #0f766e, #14b8a6);
+      color: #fff; border-color: transparent;
+    }
+    .hud-btn.room-school {
+      background: linear-gradient(135deg, #1d4ed8, #38bdf8);
+      color: #fff; border-color: transparent;
+    }
+
+    /* شريط القيمة المضافة: واضح، أنيق، وقابل للطي دون حجب المشهد */
+    .pitch-strip {
+      pointer-events: auto;
+      align-self: center;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px);
+      border: 1px solid rgba(234, 179, 8, 0.75); border-radius: 999px;
+      padding: 4px 12px; font-size: 0.74rem; font-weight: 800; color: #0f172a;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+      max-width: 96vw;
+    }
+    .pitch-strip.hidden { display: none; }
+    .pitch-tag {
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem;
+    }
+    .pitch-cta {
+      border: none; border-radius: 999px; padding: 3px 9px; font-size: 0.7rem;
+      font-weight: 800; cursor: pointer; background: #fef08a; color: #0f172a;
+    }
+    .pitch-close {
+      border: none; background: transparent; color: #64748b; font-weight: 800;
+      cursor: pointer; padding: 0 4px; font-size: 0.82rem;
+    }
 
     .speak-bar {
       pointer-events: auto;
       align-self: center;
-      display: flex; align-items: center; gap: 6px;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
       background: rgba(15, 23, 42, 0.84); color: #fff;
       padding: 5px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
@@ -84,8 +117,8 @@
     .walk-btn:active { background: #fef08a; transform: scale(0.96); }
 
     .chat-drawer {
-      position: fixed; top: 104px; inset-inline-end: 10px; z-index: 35;
-      width: min(290px, calc(100vw - 20px)); max-height: 245px;
+      position: fixed; top: 132px; inset-inline-end: 10px; z-index: 35;
+      width: min(295px, calc(100vw - 20px)); max-height: 245px;
       display: none; flex-direction: column;
       background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
       border-radius: 16px; border: 2px solid var(--gold);
@@ -135,7 +168,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
+      width: 100%; max-width: 660px; max-height: 88vh; overflow-y: auto;
       background: #fff; border-radius: 20px; padding: 20px;
       border: 2px solid var(--gold); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
     }
@@ -154,14 +187,14 @@
       background: linear-gradient(160deg, #ffffff, #f0f9ff);
     }
     .pkg-card h3 { margin: 0 0 6px; font-size: 0.98rem; color: #0f172a; }
-    .pkg-price { font-weight: 800; color: var(--gold-dark); font-size: 1rem; margin-bottom: 8px; }
+    .pkg-price { font-weight: 800; color: var(--gold-dark); font-size: 0.92rem; margin-bottom: 8px; }
     .btn-primary {
       background: linear-gradient(135deg, #0f766e, #0284c7); color: #fff;
       border: none; border-radius: 10px; padding: 7px 11px; font-weight: 700; cursor: pointer; font-size: 0.8rem;
     }
     .btn-gold {
       background: linear-gradient(135deg, #eab308, #ca8a04); color: #fff;
-      border: none; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer;
+      border: none; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; font-size: 0.8rem;
     }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
@@ -169,7 +202,7 @@
       width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.92rem;
     }
     .toast {
-      position: fixed; top: 108px; left: 50%; transform: translateX(-50%); z-index: 60;
+      position: fixed; top: 138px; left: 50%; transform: translateX(-50%); z-index: 60;
       background: #0f766e; color: #fff; padding: 6px 14px; border-radius: 999px;
       font-size: 0.8rem; font-weight: 700; opacity: 0; transition: opacity 0.2s; pointer-events: none;
     }
@@ -192,13 +225,24 @@
         <button class="hud-btn" data-preview="clinic">العيادة</button>
         <button class="hud-btn" data-preview="dispensary">المستوصف</button>
         <button class="hud-btn" data-preview="tourism">السياحة</button>
-        <button class="hud-btn room-link" id="openTourismRoomBtn">✈️ دخول مكتب السياحة</button>
+        <button class="hud-btn room-link" id="openTourismRoomBtn">✈️ مكتب السياحة</button>
+        <button class="hud-btn room-clinic" id="openClinicRoomBtn">🦷 عيادة سلامتك</button>
+        <button class="hud-btn room-school" id="openSchoolRoomBtn">🎓 فصل شموع الأمل 3ث</button>
       </div>
     </div>
+
+    <div class="pitch-strip" id="pitchStrip">
+      <span class="pitch-tag">نسخة مطابقة</span>
+      <span>مكتبك أو مدرستك أو عيادتك... كما هي تمامًا، بنسخة ثلاثية الأبعاد مطابقة للواقع.</span>
+      <button class="pitch-cta" id="pitchContractBtn">اطلب نسختك</button>
+      <button class="pitch-close" id="hidePitchBtn" title="إخفاء العبارة">✕</button>
+    </div>
+
     <div class="speak-bar" id="speakBar">
       <span class="speak-dot"></span>
       <span id="speakStatus">المساعدة الافتراضية للأستاذ عمر حسان عبره — جاهزة</span>
       <button class="mini-btn" id="replayVoiceBtn">🔊 ترحيب</button>
+      <button class="mini-btn" id="pitchVoiceBtn">✨ عرض الفكرة</button>
       <button class="mini-btn" id="stopVoiceBtn">⏹ إيقاف</button>
     </div>
   </div>
@@ -213,14 +257,14 @@
     </div>
     <div class="chat-body">
       <div class="chat-messages" id="chatMessages">
-        <div class="msg bot">أهلاً بك. اسألني عن العروض، العقد الذكي، أو دخول مكتب السياحة.</div>
+        <div class="msg bot">أهلاً بك. نصنع لك نسخة 3D مطابقة لمكتبك أو غرفتك، ويمكنك دخول مكتب السياحة أو عيادة سلامتك أو فصل شموع الأمل 3ث.</div>
       </div>
       <div class="chat-quick">
-        <button class="chip" data-q="ما هي العروض المتاحة؟">العروض</button>
-        <button class="chip" data-q="كيف أفتح العقد الذكي؟">العقد</button>
+        <button class="chip" data-q="هل يمكن عمل نسخة مطابقة لمكتبي؟">نسخة مطابقة</button>
+        <button class="chip" data-q="افتح عيادة سلامتك">عيادة سلامتك</button>
+        <button class="chip" data-q="افتح فصل شموع الأمل">فصل 3ث</button>
         <button class="chip" data-q="عاين مكتب السياحة">السياحة</button>
-        <button class="chip" data-q="عاين نموذج المدرسة">المدرسة</button>
-        <button class="chip" data-q="عاين نموذج العيادة">العيادة</button>
+        <button class="chip" data-q="ما هي العروض المتاحة؟">العروض</button>
       </div>
       <form class="chat-form" id="chatForm">
         <input type="text" id="chatInput" placeholder="اكتب سؤالك..." autocomplete="off" />
@@ -242,13 +286,16 @@
   <div class="modal-backdrop" id="contractModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>📜 العقد الذكي والتسجيل</h2>
+        <h2>📜 العقد الذكي وطلب نسخة مطابقة 3D</h2>
         <button class="close-btn" data-close="contractModal">✕</button>
       </div>
+      <p style="margin:0 0 12px; font-size:0.88rem; color:#0f766e; font-weight:700;">
+        مكتبك أو مدرستك أو عيادتك... كما هي تمامًا، بنسخة ثلاثية الأبعاد مطابقة للواقع.
+      </p>
       <div class="form-grid">
         <div>
           <label>الاسم / اسم المؤسسة</label>
-          <input type="text" id="clientName" placeholder="مثال: أكاديمية النور" />
+          <input type="text" id="clientName" placeholder="مثال: عيادة سلامتك أو مدارس شموع الأمل" />
         </div>
         <div>
           <label>رقم واتساب العميل</label>
@@ -257,9 +304,10 @@
         <div>
           <label>الفئة</label>
           <select id="clientCategory">
+            <option value="نسخة مطابقة لمكتب أو مبنى 3D">نسخة مطابقة لمكتب أو مبنى 3D</option>
+            <option value="عيادة أسنان / سلامتك 3D">عيادة أسنان / سلامتك 3D</option>
+            <option value="فصل دراسي افتراضي 3D">فصل دراسي افتراضي 3D</option>
             <option value="مكتب سياحة وسفر">مكتب سياحة وسفر</option>
-            <option value="مدرسة افتراضية">مدرسة افتراضية</option>
-            <option value="عيادة طبية 3D">عيادة طبية 3D</option>
             <option value="مستوصف متكامل">مستوصف متكامل</option>
           </select>
         </div>
@@ -282,32 +330,38 @@
   <div class="modal-backdrop" id="offersModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>💎 العروض والأسعار والمعاينة 3D</h2>
+        <h2>💎 العروض والغرف المرتبطة 3D</h2>
         <button class="close-btn" data-close="offersModal">✕</button>
       </div>
       <div class="pkg-grid">
         <div class="pkg-card">
-          <h3>مكتب السياحة 3D</h3>
-          <div class="pkg-price">رحلات + باقات + تواصل</div>
+          <h3>🦷 عيادة سلامتك للأسنان</h3>
+          <div class="pkg-price">غرفة طبية تفاعلية 3D</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-primary" data-apply-preview="tourism">👁️ معاينة السياحة</button>
-            <button class="btn-gold" id="modalOpenTourismBtn">✈️ دخول الغرفة</button>
+            <button class="btn-primary" data-apply-preview="clinic">👁️ معاينة</button>
+            <button class="btn-gold" id="modalOpenClinicBtn">🦷 دخول العيادة</button>
           </div>
         </div>
         <div class="pkg-card">
-          <h3>نموذج المدرسة 3D</h3>
-          <div class="pkg-price">إدارة + فصول + عقد ذكي</div>
-          <button class="btn-primary" data-apply-preview="school">👁️ معاينة المدرسة</button>
+          <h3>🎓 فصل شموع الأمل 3ث أولاد</h3>
+          <div class="pkg-price">فصل افتراضي بمعلم ذكاء</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-primary" data-apply-preview="school">👁️ معاينة</button>
+            <button class="btn-gold" id="modalOpenSchoolBtn">🎓 دخول الفصل</button>
+          </div>
         </div>
         <div class="pkg-card">
-          <h3>نموذج العيادة 3D</h3>
-          <div class="pkg-price">استقبال + غرف كشف + حجز</div>
-          <button class="btn-primary" data-apply-preview="clinic">👁️ معاينة العيادة</button>
+          <h3>✈️ مكتب السياحة 3D</h3>
+          <div class="pkg-price">رحلات + باقات + تواصل</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-primary" data-apply-preview="tourism">👁️ معاينة</button>
+            <button class="btn-gold" id="modalOpenTourismBtn">✈️ دخول المكتب</button>
+          </div>
         </div>
         <div class="pkg-card">
-          <h3>نموذج المستوصف 3D</h3>
-          <div class="pkg-price">أقسام متعددة + صيدلية</div>
-          <button class="btn-primary" data-apply-preview="dispensary">👁️ معاينة المستوصف</button>
+          <h3>🏛️ بناء نسخة مطابقة لمكانك</h3>
+          <div class="pkg-price">مكتبك أو غرفتك كما هي تمامًا</div>
+          <button class="btn-primary" id="modalOpenContractBtn">📜 طلب العقد الذكي</button>
         </div>
       </div>
     </div>
@@ -320,7 +374,11 @@
     (function () {
       const WA_NUMBER = "967700000000";
       const AVATAR_SPRITE_PATH = "./avatar_idle.png";
-      const TOURISM_ROOM_URL = "https://almahyobey-dhv9.vercel.app/";
+      const ROOM_URLS = {
+        tourism: "https://almahyobey-dhv9.vercel.app/",
+        clinic: "https://slamtak-three.vercel.app/",
+        school: "https://shmoa-alaml-ugfymqv7d-omar200600s-projects.vercel.app/"
+      };
       const SPRITE_COLS = 3;
       const SPRITE_ROWS = 2;
       const SPRITE_FRAMES = 6;
@@ -804,21 +862,42 @@
         if (!isSpeaking) playNextInQueue();
       }
 
-      const welcomeText = "أهلاً بك في غرفة الاستقبال ثلاثية الأبعاد. يمكنك معاينة الأقسام، فتح العقد الذكي، أو الانتقال إلى مكتب السياحة.";
+      const welcomeText = "أهلاً بك في غرفة الاستقبال ثلاثية الأبعاد. يمكننا بناء نسخة مطابقة لمكتبك أو مدرستك أو عيادتك كما هي تمامًا، ويمكنك دخول مكتب السياحة أو عيادة سلامتك أو فصل شموع الأمل.";
+      const pitchText = "مكتبك أو مدرستك أو عيادتك كما هي تمامًا، نصنعها لك بنسخة ثلاثية الأبعاد مطابقة للواقع مع استقبال تفاعلي وعقد ذكي.";
+
       document.getElementById("replayVoiceBtn").addEventListener("click", () => speakFullText(welcomeText));
+      document.getElementById("pitchVoiceBtn").addEventListener("click", () => speakFullText(pitchText));
       document.getElementById("stopVoiceBtn").addEventListener("click", stopSpeakingNow);
 
-      function openTourismRoom() {
+      document.getElementById("hidePitchBtn").addEventListener("click", () => {
+        document.getElementById("pitchStrip").classList.add("hidden");
+      });
+      document.getElementById("pitchContractBtn").addEventListener("click", () => {
+        document.getElementById("contractModal").classList.add("open");
+        speakFullText("تفضل بتعبئة بيانات مكانك لنصنع لك نسخة ثلاثية الأبعاد مطابقة له.");
+      });
+
+      function openExternalRoom(key) {
+        const url = ROOM_URLS[key];
+        if (!url) return;
         stopSpeakingNow();
-        applyPreview("tourism");
-        const win = window.open(TOURISM_ROOM_URL, "_blank", "noopener");
-        if (!win) {
-          window.location.href = TOURISM_ROOM_URL;
-        }
+        if (key === "tourism") applyPreview("tourism");
+        else if (key === "clinic") applyPreview("clinic");
+        else if (key === "school") applyPreview("school");
+        const win = window.open(url, "_blank", "noopener");
+        if (!win) window.location.href = url;
       }
 
-      document.getElementById("openTourismRoomBtn").addEventListener("click", openTourismRoom);
-      document.getElementById("modalOpenTourismBtn").addEventListener("click", openTourismRoom);
+      document.getElementById("openTourismRoomBtn").addEventListener("click", () => openExternalRoom("tourism"));
+      document.getElementById("openClinicRoomBtn").addEventListener("click", () => openExternalRoom("clinic"));
+      document.getElementById("openSchoolRoomBtn").addEventListener("click", () => openExternalRoom("school"));
+      document.getElementById("modalOpenTourismBtn").addEventListener("click", () => openExternalRoom("tourism"));
+      document.getElementById("modalOpenClinicBtn").addEventListener("click", () => openExternalRoom("clinic"));
+      document.getElementById("modalOpenSchoolBtn").addEventListener("click", () => openExternalRoom("school"));
+      document.getElementById("modalOpenContractBtn").addEventListener("click", () => {
+        document.getElementById("offersModal").classList.remove("open");
+        document.getElementById("contractModal").classList.add("open");
+      });
 
       const chatDrawer = document.getElementById("chatDrawer");
       const chatMessages = document.getElementById("chatMessages");
@@ -841,25 +920,22 @@
 
       function replyToQuestion(q) {
         appendMsg(q, "user");
-        let answer = "يمكنك تبديل المعاينة من الشريط العلوي، أو فتح العقد الذكي من اللوحة الخلفية لتسجيل طلبك.";
-        if (q.includes("سياحة")) {
-          applyPreview("tourism");
-          answer = "تمت معاينة مكتب السياحة ثلاثي الأبعاد. يمكنك الضغط على زر دخول مكتب السياحة أعلى الشاشة للانتقال إليه مباشرة في تبويب جديد.";
-        } else if (q.includes("مدرسة")) {
-          applyPreview("school");
-          answer = "تمت معاينة نموذج المدرسة الافتراضية ثلاثية الأبعاد، ويشمل إدارة الفصول والعقد الذكي ومتابعة الطلاب.";
-        } else if (q.includes("عيادة")) {
-          applyPreview("clinic");
-          answer = "تمت معاينة نموذج العيادة الطبية ثلاثية الأبعاد مع الاستقبال وحجز المواعيد وتنظيم الكشوفات.";
-        } else if (q.includes("مستوصف")) {
-          applyPreview("dispensary");
-          answer = "تمت معاينة نموذج المستوصف المتكامل الذي يضم الأقسام المتعددة والصيدلية.";
+        let answer = "يمكننا تصميم نسخة ثلاثية الأبعاد مطابقة لمكتبك أو غرفتك، كما يمكنك فتح مكتب السياحة أو عيادة سلامتك أو فصل شموع الأمل.";
+        if (q.includes("مطابق") || q.includes("مكتب") || q.includes("نسخة")) {
+          document.getElementById("contractModal").classList.add("open");
+          answer = "نعم بالتأكيد. مكتبك أو مدرستك أو عيادتك كما هي تمامًا، نصنعها لك بنسخة ثلاثية الأبعاد مطابقة للواقع. فتحت لك نموذج العقد الذكي لتسجيل التفاصيل.";
+        } else if (q.includes("سلامتك") || q.includes("أسنان")) {
+          openExternalRoom("clinic");
+          answer = "تم فتح عيادة سلامتك للأسنان في تبويب جديد.";
+        } else if (q.includes("شموع") || q.includes("فصل") || q.includes("3ث")) {
+          openExternalRoom("school");
+          answer = "تم فتح فصل شموع الأمل ثالث ثانوي أولاد في تبويب جديد.";
+        } else if (q.includes("سياحة")) {
+          openExternalRoom("tourism");
+          answer = "تم فتح مكتب السياحة في تبويب جديد.";
         } else if (q.includes("عروض")) {
           document.getElementById("offersModal").classList.add("open");
-          answer = "فتحت لك نافذة العروض والنماذج الأربعة للمعاينة الفورية، ومنها مكتب السياحة.";
-        } else if (q.includes("عقد")) {
-          document.getElementById("contractModal").classList.add("open");
-          answer = "فتحت لك نافذة العقد الذكي لتعبئة بيانات المؤسسة أو إرسال الطلب مباشرة عبر واتساب.";
+          answer = "فتحت لك نافذة العروض والغرف المرتبطة: عيادة سلامتك، فصل شموع الأمل، ومكتب السياحة.";
         }
         appendMsg(answer, "bot");
         speakFullText(answer);
@@ -923,7 +999,7 @@
         const action = hits[0].object.userData.action;
         if (action === "contract") document.getElementById("contractModal").classList.add("open");
         else if (action === "offers") document.getElementById("offersModal").classList.add("open");
-        else if (action === "tourism") openTourismRoom();
+        else if (action === "tourism") openExternalRoom("tourism");
       });
 
       document.querySelectorAll("[data-move]").forEach((btn) => {
@@ -944,8 +1020,8 @@
 
       const previewThemes = {
         office: { title: "مكتب الاستقبال 3D", bg: "#1b4f66", stripe: "#2e7d96", shelf: "#0f766e" },
-        school: { title: "معاينة: المدرسة الافتراضية 3D", bg: "#1e3a8a", stripe: "#3b82f6", shelf: "#1d4ed8" },
-        clinic: { title: "معاينة: العيادة الطبية 3D", bg: "#0f766e", stripe: "#2dd4bf", shelf: "#0d9488" },
+        school: { title: "معاينة: فصل شموع الأمل 3ث", bg: "#1e3a8a", stripe: "#3b82f6", shelf: "#1d4ed8" },
+        clinic: { title: "معاينة: عيادة سلامتك 3D", bg: "#0f766e", stripe: "#2dd4bf", shelf: "#0d9488" },
         dispensary: { title: "معاينة: المستوصف المتكامل 3D", bg: "#0369a1", stripe: "#38bdf8", shelf: "#0284c7" },
         tourism: { title: "معاينة: مكتب السياحة 3D", bg: "#92400e", stripe: "#f59e0b", shelf: "#b45309" }
       };
@@ -984,7 +1060,7 @@
         const phone = document.getElementById("clientPhone").value.trim() || "غير محدد";
         const category = document.getElementById("clientCategory").value;
         const duration = document.getElementById("clientDuration").value;
-        const text = `طلب عقد 3D:\nالاسم: ${name}\nالهاتف: ${phone}\nالفئة: ${category}\nالمدة: ${duration}`;
+        const text = `طلب نسخة مطابقة 3D:\nالاسم: ${name}\nالهاتف: ${phone}\nالفئة: ${category}\nالمدة: ${duration}`;
         window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
       });
 
