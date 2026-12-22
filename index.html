@@ -10,7 +10,7 @@
       --gold-dark: #a16207;
       --teal: #0f766e;
       --sky: #0284c7;
-      --glass: rgba(255, 255, 255, 0.9);
+      --glass: rgba(255, 255, 255, 0.92);
       --ink: #0f172a;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -55,13 +55,15 @@
     .pitch-strip {
       pointer-events: auto;
       align-self: center;
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
-      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
-      border: 1px solid rgba(234, 179, 8, 0.8); border-radius: 999px;
-      padding: 4px 12px; font-size: 0.74rem; font-weight: 800; color: #0f172a;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: center;
+      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(234, 179, 8, 0.85); border-radius: 16px;
+      padding: 6px 12px; font-size: 0.74rem; font-weight: 800; color: #0f172a;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
       max-width: 96vw;
+      line-height: 1.45;
       transition: all 0.22s ease;
+      text-align: center;
     }
     .pitch-strip.collapsed {
       position: fixed;
@@ -69,6 +71,7 @@
       inset-inline-end: 8px;
       align-self: auto;
       z-index: 25;
+      border-radius: 999px;
       padding: 4px 10px;
       gap: 6px;
       background: linear-gradient(135deg, rgba(15, 118, 110, 0.95), rgba(2, 132, 199, 0.95));
@@ -77,7 +80,8 @@
       cursor: pointer;
     }
     .pitch-strip.collapsed .pitch-text,
-    .pitch-strip.collapsed .pitch-cta {
+    .pitch-strip.collapsed .pitch-cta,
+    .pitch-strip.collapsed .pitch-listen {
       display: none;
     }
     .pitch-tag {
@@ -88,8 +92,12 @@
       background: rgba(255, 255, 255, 0.2);
     }
     .pitch-cta {
-      border: none; border-radius: 999px; padding: 3px 9px; font-size: 0.7rem;
+      border: none; border-radius: 999px; padding: 3px 10px; font-size: 0.71rem;
       font-weight: 800; cursor: pointer; background: #fef08a; color: #0f172a;
+    }
+    .pitch-listen {
+      border: none; border-radius: 999px; padding: 3px 9px; font-size: 0.7rem;
+      font-weight: 800; cursor: pointer; background: #e0f2fe; color: #0369a1;
     }
     .pitch-toggle {
       border: none; background: rgba(15, 23, 42, 0.08); color: #0f172a; font-weight: 800;
@@ -106,13 +114,13 @@
       align-self: center;
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
       background: rgba(15, 23, 42, 0.84); color: #fff;
-      padding: 5px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
     }
     .speak-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
     .speak-bar.speaking .speak-dot { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
     .mini-btn {
-      border: none; border-radius: 999px; padding: 3px 9px; font-size: 0.72rem;
+      border: none; border-radius: 999px; padding: 3px 9px; font-size: 0.71rem;
       font-weight: 800; cursor: pointer; background: #fef08a; color: #0f172a;
     }
 
@@ -132,8 +140,8 @@
     .walk-btn:active { background: #fef08a; transform: scale(0.96); }
 
     .chat-drawer {
-      position: fixed; top: 138px; inset-inline-end: 10px; z-index: 35;
-      width: min(300px, calc(100vw - 20px)); max-height: 250px;
+      position: fixed; top: 150px; inset-inline-end: 10px; z-index: 35;
+      width: min(305px, calc(100vw - 20px)); max-height: 260px;
       display: none; flex-direction: column;
       background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
       border-radius: 16px; border: 2px solid var(--gold);
@@ -218,7 +226,7 @@
       width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 0.92rem;
     }
     .toast {
-      position: fixed; top: 144px; left: 50%; transform: translateX(-50%); z-index: 60;
+      position: fixed; top: 162px; left: 50%; transform: translateX(-50%); z-index: 60;
       background: #0f766e; color: #fff; padding: 6px 14px; border-radius: 999px;
       font-size: 0.8rem; font-weight: 700; opacity: 0; transition: opacity 0.2s; pointer-events: none;
     }
@@ -247,9 +255,10 @@
     </div>
 
     <div class="pitch-strip" id="pitchStrip" title="اضغط لطي اللوحة أو إعادتها">
-      <span class="pitch-tag">نسخة مطابقة</span>
-      <span class="pitch-text">مكتبك أو مدرستك أو عيادتك... كما هي تمامًا، بنسخة ثلاثية الأبعاد مطابقة للواقع.</span>
-      <button class="pitch-cta" id="pitchContractBtn">اطلب نسختك</button>
+      <span class="pitch-tag">فائدتك هنا</span>
+      <span class="pitch-text">هل تريد زيادة مبيعاتك، أو غرفة فصل للدروس الخصوصية عن بُعد، أو تعليم مهني يربطك بطلابك حتى خارج الدوام؟ احصل على نسختك 3D برابط تنشره للجميع لتستقبل التعاقدات دون حضور.</span>
+      <button class="pitch-listen" id="pitchListenBtn">🔊 اسمع الشرح</button>
+      <button class="pitch-cta" id="pitchContractBtn">اطلب رابطك</button>
       <button class="pitch-toggle" id="togglePitchBtn" title="طي أو فتح اللوحة">▾ طي</button>
     </div>
 
@@ -257,7 +266,7 @@
       <span class="speak-dot"></span>
       <span id="speakStatus">المساعدة الافتراضية للأستاذ عمر حسان عبره — جاهزة</span>
       <button class="mini-btn" id="replayVoiceBtn">🔊 ترحيب</button>
-      <button class="mini-btn" id="pitchVoiceBtn">✨ عرض الفكرة</button>
+      <button class="mini-btn" id="pitchVoiceBtn">✨ كيف تستفيد؟</button>
       <button class="mini-btn" id="stopVoiceBtn">⏹ إيقاف</button>
     </div>
   </div>
@@ -272,16 +281,15 @@
     </div>
     <div class="chat-body">
       <div class="chat-messages" id="chatMessages">
-        <div class="msg bot">أهلاً بك. نصنع لك نسخة 3D مطابقة لمكتبك أو غرفتك، ويمكنك دخول جميع الغرف المرتبطة مباشرة.</div>
+        <div class="msg bot">أهلاً بك. نصنع لك مكتبًا أو فصلاً للدروس الخصوصية أو غرفة تعليم مهني 3D برابط تنشره لزيادة مبيعاتك أو ربط طلابك بك حتى خارج الدوام.</div>
       </div>
       <div class="chat-quick">
+        <button class="chip" data-q="زيادة المبيعات والإعلان">زيادة المبيعات</button>
+        <button class="chip" data-q="غرفة دروس خصوصية عن بعد">دروس خصوصية</button>
+        <button class="chip" data-q="غرفة تعليم مهني عن بعد">تعليم مهني</button>
         <button class="chip" data-q="نسخة مطابقة">نسخة مطابقة</button>
-        <button class="chip" data-q="مكتب السياحة">السياحة</button>
         <button class="chip" data-q="عيادة سلامتك">سلامتك</button>
         <button class="chip" data-q="فصل شموع الأمل">فصل 3ث</button>
-        <button class="chip" data-q="المستوصف">المستوصف</button>
-        <button class="chip" data-q="غرفة الإعلان">الإعلان</button>
-        <button class="chip" data-q="الممر الطويل">الممر</button>
       </div>
       <form class="chat-form" id="chatForm">
         <input type="text" id="chatInput" placeholder="اكتب سؤالك..." autocomplete="off" />
@@ -303,25 +311,37 @@
   <div class="modal-backdrop" id="contractModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>📜 العقد الذكي وطلب نسخة مطابقة 3D</h2>
+        <h2>📜 العقد الذكي وطلب رابطك ثلاثي الأبعاد</h2>
         <button class="close-btn" data-close="contractModal">✕</button>
       </div>
-      <p style="margin:0 0 12px; font-size:0.88rem; color:#0f766e; font-weight:700;">
-        مكتبك أو مدرستك أو عيادتك... كما هي تمامًا، بنسخة ثلاثية الأبعاد مطابقة للواقع.
+      <p style="margin:0 0 12px; font-size:0.86rem; color:#0f766e; font-weight:700; line-height:1.5;">
+        احصل على رابط لمكتبك أو فصلك الخصوصي أو غرفة التعليم المهني تنشره في وسائل التواصل، فيعرض نشاطك ويستقبل تعاقدات زوارك أو طلابك حتى خارج الدوام.
       </p>
       <div class="form-grid">
         <div>
           <label>الاسم / اسم المؤسسة</label>
-          <input type="text" id="clientName" placeholder="مثال: عيادة سلامتك أو مدارس شموع الأمل" />
+          <input type="text" id="clientName" placeholder="مثال: مكتب، معهد، عيادة، أو أستاذ" />
         </div>
         <div>
           <label>رقم واتساب العميل</label>
           <input type="tel" id="clientPhone" placeholder="مثال: 9677xxxxxxxx" />
         </div>
         <div>
+          <label>هدفك الأساسي من الغرفة</label>
+          <select id="clientGoal">
+            <option value="زيادة المبيعات والإعلان عن المؤسسة">زيادة المبيعات والإعلان عن المؤسسة</option>
+            <option value="غرفة فصل للدروس الخصوصية عن بُعد">غرفة فصل للدروس الخصوصية عن بُعد</option>
+            <option value="غرفة تعليم مهني عن بُعد">غرفة تعليم مهني عن بُعد</option>
+            <option value="الربط مع الطلاب خارج أوقات الدوام">الربط مع الطلاب خارج أوقات الدوام</option>
+            <option value="استقبال الحجوزات والتعاقدات دون حضور">استقبال الحجوزات والتعاقدات دون حضور</option>
+          </select>
+        </div>
+        <div>
           <label>الفئة</label>
           <select id="clientCategory">
             <option value="نسخة مطابقة لمكتب أو مبنى 3D">نسخة مطابقة لمكتب أو مبنى 3D</option>
+            <option value="غرفة فصل دروس خصوصية عن بُعد">غرفة فصل دروس خصوصية عن بُعد</option>
+            <option value="غرفة تعليم مهني وتدريب عن بُعد">غرفة تعليم مهني وتدريب عن بُعد</option>
             <option value="مكتب سياحة وسفر">مكتب سياحة وسفر</option>
             <option value="عيادة سلامتك للأسنان">عيادة سلامتك للأسنان</option>
             <option value="فصل شموع الأمل 3ث أولاد">فصل شموع الأمل 3ث أولاد</option>
@@ -936,11 +956,15 @@
         if (!isSpeaking) playNextInQueue();
       }
 
-      const welcomeText = "أهلاً بك في غرفة الاستقبال ثلاثية الأبعاد. يمكننا بناء نسخة مطابقة لمكتبك أو مدرستك أو عيادتك كما هي تمامًا، ويمكنك الانتقال مباشرة إلى الغرف المرتبطة.";
-      const pitchText = "مكتبك أو مدرستك أو عيادتك كما هي تمامًا، نصنعها لك بنسخة ثلاثية الأبعاد مطابقة للواقع مع استقبال تفاعلي وعقد ذكي.";
+      const welcomeText = "أهلاً بك في مكتب الاستقبال ثلاثي الأبعاد. هنا تحصل على رابط خاص لمكتبك أو مؤسستك أو فصلك الدراسي تنشره في وسائل التواصل الاجتماعي، ليزيد مبيعاتك ويستقبل تعاقدات زوارك دون حضور.";
+      const pitchText = "هل تريد زيادة نمو تجارتك ومبيعاتك؟ أم تريد غرفة فصل تدرّس فيها خصوصي عن بُعد، أو غرفة تعليم مهني تربطك بطلابك حتى خارج أوقات الدوام؟ نصنعها لك نسخة ثلاثية الأبعاد مطابقة للواقع مع استقبال ذكي وعقد مباشر.";
 
       document.getElementById("replayVoiceBtn").addEventListener("click", () => speakFullText(welcomeText));
       document.getElementById("pitchVoiceBtn").addEventListener("click", () => speakFullText(pitchText));
+      document.getElementById("pitchListenBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        speakFullText(pitchText);
+      });
       document.getElementById("stopVoiceBtn").addEventListener("click", stopSpeakingNow);
 
       const pitchStrip = document.getElementById("pitchStrip");
@@ -965,7 +989,7 @@
       document.getElementById("pitchContractBtn").addEventListener("click", (e) => {
         e.stopPropagation();
         document.getElementById("contractModal").classList.add("open");
-        speakFullText("تفضل بتعبئة بيانات مكانك لنصنع لك نسخة ثلاثية الأبعاد مطابقة له.");
+        speakFullText("تفضل بتعبئة بيانات مكانك وهدفك، سواء لزيادة المبيعات أو لغرفة دروس خصوصية أو تعليم مهني عن بُعد.");
       });
 
       function applyRoomTheme(roomKey) {
@@ -1020,8 +1044,22 @@
 
       function replyToQuestion(q) {
         appendMsg(q, "user");
-        let answer = "يمكننا تصميم نسخة ثلاثية الأبعاد مطابقة لمكتبك أو غرفتك، أو فتح الغرف المرتبطة مباشرة.";
-        if (q.includes("مطابق") || q.includes("نسخة") || q.includes("عقد")) {
+        let answer = "نصمم لك مكتبًا أو فصلاً للدروس الخصوصية أو غرفة تعليم مهني 3D برابط تنشره للجميع لتستقبل التعاقدات دون حضور.";
+        if (q.includes("مبيعات") || q.includes("إعلان") || q.includes("تجارة")) {
+          document.getElementById("clientGoal").value = "زيادة المبيعات والإعلان عن المؤسسة";
+          document.getElementById("contractModal").classList.add("open");
+          answer = "عند نشر رابط غرفتك في وسائل التواصل، يتجول الزبون في مكتبك ويعرض عليه المساعد الذكي منتجاتك ويتعاقد معك فورًا دون حضور. فتحت لك نموذج الطلب.";
+        } else if (q.includes("خصوصي") || q.includes("خصوصية")) {
+          document.getElementById("clientGoal").value = "غرفة فصل للدروس الخصوصية عن بُعد";
+          document.getElementById("clientCategory").value = "غرفة فصل دروس خصوصية عن بُعد";
+          document.getElementById("contractModal").classList.add("open");
+          answer = "نعم، نصمم لك غرفة فصل للدروس الخصوصية عن بُعد تربطك بطلابك بسهولة حتى خارج أوقات الدوام. فتحت لك نموذج الطلب.";
+        } else if (q.includes("مهني") || q.includes("تدريب")) {
+          document.getElementById("clientGoal").value = "غرفة تعليم مهني عن بُعد";
+          document.getElementById("clientCategory").value = "غرفة تعليم مهني وتدريب عن بُعد";
+          document.getElementById("contractModal").classList.add("open");
+          answer = "نعم، يمكننا تجهيز غرفة تعليم مهني عن بُعد مع أدوات عرض وتواصل مستمر مع الطلاب حتى خارج الدوام. فتحت لك نموذج الطلب.";
+        } else if (q.includes("مطابق") || q.includes("نسخة") || q.includes("عقد")) {
           document.getElementById("contractModal").classList.add("open");
           answer = "مكتبك أو مدرستك أو عيادتك كما هي تمامًا، نصنعها لك بنسخة ثلاثية الأبعاد مطابقة للواقع. فتحت لك نموذج العقد الذكي.";
         } else if (q.includes("سياحة")) {
@@ -1036,9 +1074,6 @@
         } else if (q.includes("مستوصف")) {
           openRoom("dispensary");
           answer = "تم فتح المستوصف في تبويب جديد.";
-        } else if (q.includes("إعلان") || q.includes("منتجات")) {
-          openRoom("expo");
-          answer = "تم فتح غرفة الإعلان والتجول ورفع المنتجات في تبويب جديد.";
         } else if (q.includes("ممر")) {
           openRoom("corridor");
           answer = "تم فتح الممر الطويل القابل للتشكيل والإضافة في تبويب جديد.";
@@ -1135,6 +1170,7 @@
         const record = {
           name: document.getElementById("clientName").value.trim() || "عميل جديد",
           phone: document.getElementById("clientPhone").value.trim(),
+          goal: document.getElementById("clientGoal").value,
           category: document.getElementById("clientCategory").value,
           duration: document.getElementById("clientDuration").value,
           savedAt: new Date().toISOString()
@@ -1148,13 +1184,15 @@
       document.getElementById("sendContractWaBtn").addEventListener("click", () => {
         const name = document.getElementById("clientName").value.trim() || "غير محدد";
         const phone = document.getElementById("clientPhone").value.trim() || "غير محدد";
+        const goal = document.getElementById("clientGoal").value;
         const category = document.getElementById("clientCategory").value;
         const duration = document.getElementById("clientDuration").value;
         const createdAt = new Date().toLocaleString("ar-YE");
         const text =
-          `طلب نسخة مطابقة 3D\n` +
+          `طلب غرفة/رابط 3D\n` +
           `الاسم: ${name}\n` +
           `الهاتف: ${phone}\n` +
+          `الهدف: ${goal}\n` +
           `الفئة: ${category}\n` +
           `المدة: ${duration}\n` +
           `التاريخ: ${createdAt}`;
