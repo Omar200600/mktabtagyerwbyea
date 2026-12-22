@@ -21,7 +21,6 @@
     }
     #scene-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 
-    /* شريط علوي مرفوع وواضح */
     .hud-top {
       position: fixed; top: 8px; inset-inline: 8px; z-index: 20;
       display: flex; flex-direction: column; gap: 6px;
@@ -49,8 +48,11 @@
       background: linear-gradient(135deg, #b45309, #eab308);
       color: #fff; border-color: transparent;
     }
+    .hud-btn.room-link {
+      background: linear-gradient(135deg, #92400e, #f59e0b);
+      color: #fff; border-color: transparent;
+    }
 
-    /* شريط حالة الكلام */
     .speak-bar {
       pointer-events: auto;
       align-self: center;
@@ -66,7 +68,6 @@
       font-weight: 800; cursor: pointer; background: #fef08a; color: #0f172a;
     }
 
-    /* لوحة التجول السفلية */
     .walk-pad {
       position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 20;
       display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center;
@@ -82,7 +83,6 @@
     }
     .walk-btn:active { background: #fef08a; transform: scale(0.96); }
 
-    /* لوحة دردشة مدمجة وقابلة للتصغير دون إيقاف الصوت */
     .chat-drawer {
       position: fixed; top: 104px; inset-inline-end: 10px; z-index: 35;
       width: min(290px, calc(100vw - 20px)); max-height: 245px;
@@ -128,7 +128,6 @@
       flex: 1; padding: 6px 8px; border-radius: 9px; border: 1px solid #cbd5e1; font-size: 0.8rem;
     }
 
-    /* نوافذ العقد والعروض */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 40; display: none;
       align-items: center; justify-content: center; padding: 14px;
@@ -175,6 +174,19 @@
       font-size: 0.8rem; font-weight: 700; opacity: 0; transition: opacity 0.2s; pointer-events: none;
     }
     .toast.show { opacity: 1; }
+
+    /* نافذة الغرفة المرتبطة (مكتب السياحة) */
+    .room-frame-backdrop {
+      position: fixed; inset: 0; z-index: 50; display: none;
+      flex-direction: column; background: #0f172a;
+    }
+    .room-frame-backdrop.open { display: flex; }
+    .room-frame-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; background: #0f766e; color: #fff; font-weight: 800; font-size: 0.88rem;
+    }
+    .room-frame-bar .bar-actions { display: flex; gap: 6px; }
+    .room-frame-bar iframe { flex: 1; width: 100%; border: none; background: #fff; }
   </style>
 </head>
 <body>
@@ -193,6 +205,7 @@
         <button class="hud-btn" data-preview="clinic">العيادة</button>
         <button class="hud-btn" data-preview="dispensary">المستوصف</button>
         <button class="hud-btn" data-preview="tourism">السياحة</button>
+        <button class="hud-btn room-link" id="openTourismRoomBtn">✈️ دخول مكتب السياحة</button>
       </div>
     </div>
     <div class="speak-bar" id="speakBar">
@@ -203,7 +216,18 @@
     </div>
   </div>
 
-  <!-- لوحة الدردشة المدمجة -->
+  <!-- نافذة دخول غرفة مكتب السياحة -->
+  <div class="room-frame-backdrop" id="tourismRoomModal">
+    <div class="room-frame-bar">
+      <span>✈️ مكتب السياحة 3D</span>
+      <div class="bar-actions">
+        <a class="mini-btn" id="tourismExternalLink" href="https://almahyobey-dhv9.vercel.app/" target="_blank" rel="noopener" style="text-decoration:none;">تبويب جديد</a>
+        <button class="mini-btn" id="closeTourismRoomBtn">العودة للاستقبال ✕</button>
+      </div>
+    </div>
+    <iframe id="tourismIframe" title="مكتب السياحة 3D" allow="fullscreen"></iframe>
+  </div>
+
   <aside class="chat-drawer" id="chatDrawer" aria-label="دردشة الاستقبال">
     <div class="chat-head">
       <span>💬 المساعدة الافتراضية</span>
@@ -214,11 +238,12 @@
     </div>
     <div class="chat-body">
       <div class="chat-messages" id="chatMessages">
-        <div class="msg bot">أهلاً بك. اسألني عن العروض أو العقد الذكي أو معاينة الأقسام.</div>
+        <div class="msg bot">أهلاً بك. اسألني عن العروض، العقد الذكي، أو دخول مكتب السياحة.</div>
       </div>
       <div class="chat-quick">
         <button class="chip" data-q="ما هي العروض المتاحة؟">العروض</button>
         <button class="chip" data-q="كيف أفتح العقد الذكي؟">العقد</button>
+        <button class="chip" data-q="عاين مكتب السياحة">السياحة</button>
         <button class="chip" data-q="عاين نموذج المدرسة">المدرسة</button>
         <button class="chip" data-q="عاين نموذج العيادة">العيادة</button>
       </div>
@@ -257,10 +282,10 @@
         <div>
           <label>الفئة</label>
           <select id="clientCategory">
+            <option value="مكتب سياحة وسفر">مكتب سياحة وسفر</option>
             <option value="مدرسة افتراضية">مدرسة افتراضية</option>
             <option value="عيادة طبية 3D">عيادة طبية 3D</option>
             <option value="مستوصف متكامل">مستوصف متكامل</option>
-            <option value="مكتب سياحة وسفر">مكتب سياحة وسفر</option>
           </select>
         </div>
         <div>
@@ -287,6 +312,14 @@
       </div>
       <div class="pkg-grid">
         <div class="pkg-card">
+          <h3>مكتب السياحة 3D</h3>
+          <div class="pkg-price">رحلات + باقات + تواصل</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-primary" data-apply-preview="tourism">👁️ معاينة السياحة</button>
+            <button class="btn-gold" id="modalOpenTourismBtn">✈️ دخول الغرفة</button>
+          </div>
+        </div>
+        <div class="pkg-card">
           <h3>نموذج المدرسة 3D</h3>
           <div class="pkg-price">إدارة + فصول + عقد ذكي</div>
           <button class="btn-primary" data-apply-preview="school">👁️ معاينة المدرسة</button>
@@ -301,11 +334,6 @@
           <div class="pkg-price">أقسام متعددة + صيدلية</div>
           <button class="btn-primary" data-apply-preview="dispensary">👁️ معاينة المستوصف</button>
         </div>
-        <div class="pkg-card">
-          <h3>مكتب السياحة 3D</h3>
-          <div class="pkg-price">رحلات + باقات + تواصل</div>
-          <button class="btn-primary" data-apply-preview="tourism">👁️ معاينة السياحة</button>
-        </div>
       </div>
     </div>
   </div>
@@ -317,6 +345,7 @@
     (function () {
       const WA_NUMBER = "967700000000";
       const AVATAR_SPRITE_PATH = "./avatar_idle.png";
+      const TOURISM_ROOM_URL = "https://almahyobey-dhv9.vercel.app/";
       const SPRITE_COLS = 3;
       const SPRITE_ROWS = 2;
       const SPRITE_FRAMES = 6;
@@ -544,7 +573,7 @@
       const shelfButtons = [
         { x: -3.4, text: "العقد الذكي", bg: "#b45309", action: "contract" },
         { x: 0.0, text: "العروض والمعاينة", bg: "#0284c7", action: "offers" },
-        { x: 3.4, text: "اتصال واتساب", bg: "#15803d", action: "whatsapp" }
+        { x: 3.4, text: "مكتب السياحة", bg: "#b45309", action: "tourism" }
       ];
 
       shelfButtons.forEach((btn) => {
@@ -645,7 +674,6 @@
       });
       scene.add(coffeeTable);
 
-      // مجسم المساعدة الافتراضية (لوحة 3x2)
       const avatarGroup = new THREE.Group();
       avatarGroup.position.set(-3.4, 0, -2.6);
 
@@ -697,7 +725,6 @@
       );
       scene.add(avatarGroup);
 
-      // نظام صوت أنثوي عربي ناعم + طابور إكمال الجمل دون انقطاع
       const speakBar = document.getElementById("speakBar");
       const speakStatus = document.getElementById("speakStatus");
       let isSpeaking = false;
@@ -802,11 +829,28 @@
         if (!isSpeaking) playNextInQueue();
       }
 
-      const welcomeText = "أهلاً بك في غرفة الاستقبال ثلاثية الأبعاد. يمكنك معاينة الأقسام، فتح العقد الذكي، أو سؤالي مباشرة من الدردشة دون انقطاع الصوت.";
+      const welcomeText = "أهلاً بك في غرفة الاستقبال ثلاثية الأبعاد. يمكنك معاينة الأقسام، فتح العقد الذكي، أو الانتقال إلى مكتب السياحة.";
       document.getElementById("replayVoiceBtn").addEventListener("click", () => speakFullText(welcomeText));
       document.getElementById("stopVoiceBtn").addEventListener("click", stopSpeakingNow);
 
-      // لوحة الدردشة القابلة للطي دون إيقاف الصوت
+      // فتح وإغلاق غرفة مكتب السياحة المرتبطة
+      const tourismModal = document.getElementById("tourismRoomModal");
+      const tourismIframe = document.getElementById("tourismIframe");
+      document.getElementById("tourismExternalLink").href = TOURISM_ROOM_URL;
+
+      function openTourismRoom() {
+        stopSpeakingNow();
+        if (!tourismIframe.src) tourismIframe.src = TOURISM_ROOM_URL;
+        tourismModal.classList.add("open");
+        document.getElementById("offersModal").classList.remove("open");
+      }
+      function closeTourismRoom() {
+        tourismModal.classList.remove("open");
+      }
+      document.getElementById("openTourismRoomBtn").addEventListener("click", openTourismRoom);
+      document.getElementById("modalOpenTourismBtn").addEventListener("click", openTourismRoom);
+      document.getElementById("closeTourismRoomBtn").addEventListener("click", closeTourismRoom);
+
       const chatDrawer = document.getElementById("chatDrawer");
       const chatMessages = document.getElementById("chatMessages");
       const chatInput = document.getElementById("chatInput");
@@ -829,7 +873,10 @@
       function replyToQuestion(q) {
         appendMsg(q, "user");
         let answer = "يمكنك تبديل المعاينة من الشريط العلوي، أو فتح العقد الذكي من اللوحة الخلفية لتسجيل طلبك.";
-        if (q.includes("مدرسة")) {
+        if (q.includes("سياحة")) {
+          applyPreview("tourism");
+          answer = "تمت معاينة مكتب السياحة ثلاثي الأبعاد. يمكنك الضغط على زر دخول مكتب السياحة أعلى الشاشة للانتقال إليه مباشرة.";
+        } else if (q.includes("مدرسة")) {
           applyPreview("school");
           answer = "تمت معاينة نموذج المدرسة الافتراضية ثلاثية الأبعاد، ويشمل إدارة الفصول والعقد الذكي ومتابعة الطلاب.";
         } else if (q.includes("عيادة")) {
@@ -838,12 +885,9 @@
         } else if (q.includes("مستوصف")) {
           applyPreview("dispensary");
           answer = "تمت معاينة نموذج المستوصف المتكامل الذي يضم الأقسام المتعددة والصيدلية.";
-        } else if (q.includes("سياحة")) {
-          applyPreview("tourism");
-          answer = "تمت معاينة مكتب السياحة ثلاثي الأبعاد للرحلات والباقات والتواصل المباشر.";
         } else if (q.includes("عروض")) {
           document.getElementById("offersModal").classList.add("open");
-          answer = "فتحت لك نافذة العروض والنماذج الأربعة للمعاينة الفورية: المدرسة، العيادة، المستوصف، والسياحة.";
+          answer = "فتحت لك نافذة العروض والنماذج الأربعة للمعاينة الفورية، ومنها مكتب السياحة.";
         } else if (q.includes("عقد")) {
           document.getElementById("contractModal").classList.add("open");
           answer = "فتحت لك نافذة العقد الذكي لتعبئة بيانات المؤسسة أو إرسال الطلب مباشرة عبر واتساب.";
@@ -861,7 +905,6 @@
       });
       document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => replyToQuestion(c.dataset.q)));
 
-      // تحكم الكاميرا والتجول
       let yaw = 0, pitch = 0.05;
       let isDragging = false, lastX = 0, lastY = 0, downX = 0, downY = 0;
       const moveState = { forward: false, back: false, left: false, right: false, turn: 0 };
@@ -911,10 +954,7 @@
         const action = hits[0].object.userData.action;
         if (action === "contract") document.getElementById("contractModal").classList.add("open");
         else if (action === "offers") document.getElementById("offersModal").classList.add("open");
-        else if (action === "whatsapp") {
-          const msg = encodeURIComponent("مرحباً أستاذ عمر، أود الاستفسار عن باقات الغرف ثلاثية الأبعاد.");
-          window.open(`https://wa.me/${WA_NUMBER}?text=${msg}`, "_blank", "noopener");
-        }
+        else if (action === "tourism") openTourismRoom();
       });
 
       document.querySelectorAll("[data-move]").forEach((btn) => {
