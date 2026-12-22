@@ -174,19 +174,6 @@
       font-size: 0.8rem; font-weight: 700; opacity: 0; transition: opacity 0.2s; pointer-events: none;
     }
     .toast.show { opacity: 1; }
-
-    /* نافذة الغرفة المرتبطة (مكتب السياحة) */
-    .room-frame-backdrop {
-      position: fixed; inset: 0; z-index: 50; display: none;
-      flex-direction: column; background: #0f172a;
-    }
-    .room-frame-backdrop.open { display: flex; }
-    .room-frame-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 12px; background: #0f766e; color: #fff; font-weight: 800; font-size: 0.88rem;
-    }
-    .room-frame-bar .bar-actions { display: flex; gap: 6px; }
-    .room-frame-bar iframe { flex: 1; width: 100%; border: none; background: #fff; }
   </style>
 </head>
 <body>
@@ -214,18 +201,6 @@
       <button class="mini-btn" id="replayVoiceBtn">🔊 ترحيب</button>
       <button class="mini-btn" id="stopVoiceBtn">⏹ إيقاف</button>
     </div>
-  </div>
-
-  <!-- نافذة دخول غرفة مكتب السياحة -->
-  <div class="room-frame-backdrop" id="tourismRoomModal">
-    <div class="room-frame-bar">
-      <span>✈️ مكتب السياحة 3D</span>
-      <div class="bar-actions">
-        <a class="mini-btn" id="tourismExternalLink" href="https://almahyobey-dhv9.vercel.app/" target="_blank" rel="noopener" style="text-decoration:none;">تبويب جديد</a>
-        <button class="mini-btn" id="closeTourismRoomBtn">العودة للاستقبال ✕</button>
-      </div>
-    </div>
-    <iframe id="tourismIframe" title="مكتب السياحة 3D" allow="fullscreen"></iframe>
   </div>
 
   <aside class="chat-drawer" id="chatDrawer" aria-label="دردشة الاستقبال">
@@ -833,23 +808,17 @@
       document.getElementById("replayVoiceBtn").addEventListener("click", () => speakFullText(welcomeText));
       document.getElementById("stopVoiceBtn").addEventListener("click", stopSpeakingNow);
 
-      // فتح وإغلاق غرفة مكتب السياحة المرتبطة
-      const tourismModal = document.getElementById("tourismRoomModal");
-      const tourismIframe = document.getElementById("tourismIframe");
-      document.getElementById("tourismExternalLink").href = TOURISM_ROOM_URL;
-
       function openTourismRoom() {
         stopSpeakingNow();
-        if (!tourismIframe.src) tourismIframe.src = TOURISM_ROOM_URL;
-        tourismModal.classList.add("open");
-        document.getElementById("offersModal").classList.remove("open");
+        applyPreview("tourism");
+        const win = window.open(TOURISM_ROOM_URL, "_blank", "noopener");
+        if (!win) {
+          window.location.href = TOURISM_ROOM_URL;
+        }
       }
-      function closeTourismRoom() {
-        tourismModal.classList.remove("open");
-      }
+
       document.getElementById("openTourismRoomBtn").addEventListener("click", openTourismRoom);
       document.getElementById("modalOpenTourismBtn").addEventListener("click", openTourismRoom);
-      document.getElementById("closeTourismRoomBtn").addEventListener("click", closeTourismRoom);
 
       const chatDrawer = document.getElementById("chatDrawer");
       const chatMessages = document.getElementById("chatMessages");
@@ -875,7 +844,7 @@
         let answer = "يمكنك تبديل المعاينة من الشريط العلوي، أو فتح العقد الذكي من اللوحة الخلفية لتسجيل طلبك.";
         if (q.includes("سياحة")) {
           applyPreview("tourism");
-          answer = "تمت معاينة مكتب السياحة ثلاثي الأبعاد. يمكنك الضغط على زر دخول مكتب السياحة أعلى الشاشة للانتقال إليه مباشرة.";
+          answer = "تمت معاينة مكتب السياحة ثلاثي الأبعاد. يمكنك الضغط على زر دخول مكتب السياحة أعلى الشاشة للانتقال إليه مباشرة في تبويب جديد.";
         } else if (q.includes("مدرسة")) {
           applyPreview("school");
           answer = "تمت معاينة نموذج المدرسة الافتراضية ثلاثية الأبعاد، ويشمل إدارة الفصول والعقد الذكي ومتابعة الطلاب.";
